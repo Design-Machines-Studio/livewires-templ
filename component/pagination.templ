@@ -15,7 +15,9 @@ type PaginationProps struct {
 	Class       string           // Additional CSS classes for the nav.
 	Attrs       templ.Attributes // Additional developer-controlled attributes for the nav.
 	Label       string           // Navigation landmark label. Defaults to "Pagination".
-	ListClass   string           // Additional CSS classes for the page list.
+	ListClass    string           // Additional CSS classes for the page list.
+	PreviousIcon templ.Component  // Optional decorative icon before Previous.
+	NextIcon     templ.Component  // Optional decorative icon after Next.
 	// LinkAttrs supplies developer-controlled attributes for each link, including
 	// Previous, Next and the current page. The component owns href, rel and aria-current.
 	LinkAttrs func(page int, href string) templ.Attributes
@@ -64,24 +66,24 @@ templ Pagination(props PaginationProps) {
 		<nav class={ lw.ClassNames("pagination", props.Class) } aria-label={ label } { props.Attrs... }>
 			<ol class={ props.ListClass }>
 				if current > 1 {
-					@paginationLink(props, base, min(current-1, props.TotalPages), "Previous", "prev", false)
+					@paginationLink(props, base, min(current-1, props.TotalPages), "Previous", "prev", false, props.PreviousIcon)
 				}
 				for _, page := range paginationNumbers(window, props.TotalPages) {
 					if page == 0 {
 						<li aria-hidden="true">…</li>
 					} else {
-						@paginationLink(props, base, page, strconv.Itoa(page), "", page == current)
+						@paginationLink(props, base, page, strconv.Itoa(page), "", page == current, nil)
 					}
 				}
 				if current < props.TotalPages {
-					@paginationLink(props, base, current+1, "Next", "next", false)
+					@paginationLink(props, base, current+1, "Next", "next", false, props.NextIcon)
 				}
 			</ol>
 		</nav>
 	}
 }
 
-templ paginationLink(props PaginationProps, base *url.URL, page int, label, rel string, current bool) {
+templ paginationLink(props PaginationProps, base *url.URL, page int, label, rel string, current bool, icon templ.Component) {
 	{{ target := *base }}
 	{{ query := target.Query() }}
 	{{ query.Set("page", strconv.Itoa(page)) }}
@@ -101,6 +103,14 @@ templ paginationLink(props PaginationProps, base *url.URL, page int, label, rel 
 				aria-current="page"
 			}
 			{ attrs... }
-		>{ label }</a>
+		>
+			if icon != nil && rel == "prev" {
+				<span aria-hidden="true">@icon</span>
+			}
+			{ label }
+			if icon != nil && rel == "next" {
+				<span aria-hidden="true">@icon</span>
+			}
+		</a>
 	</li>
 }

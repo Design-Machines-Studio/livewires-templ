@@ -44,7 +44,7 @@ func TestPaginationRanges(t *testing.T) {
 			}
 			var labels, active []string
 			for item := list.FirstChild; item != nil; item = item.NextSibling {
-				label := testutil.NodeText(item)
+				label := strings.TrimSpace(testutil.NodeText(item))
 				labels = append(labels, label)
 				link := item.FirstChild
 				if label == "…" {
@@ -140,5 +140,36 @@ func TestPaginationLinks(t *testing.T) {
 				t.Fatalf("rendered %d links, want %d", i, len(wantPages))
 			}
 		})
+	}
+}
+
+func TestPaginationDirectionalIcons(t *testing.T) {
+	output := testutil.RenderToString(t, Pagination(PaginationProps{
+		CurrentPage: 2, TotalPages: 3, BaseURL: "/items",
+		PreviousIcon: templ.Raw(`<svg id="previous-icon"></svg>`),
+		NextIcon:     templ.Raw(`<svg id="next-icon"></svg>`),
+	}))
+	nodes := testutil.ParseFragment(t, output)
+	for _, tc := range []struct {
+		id, rel, label string
+		leading        bool
+	}{
+		{"previous-icon", "prev", "Previous", true},
+		{"next-icon", "next", "Next", false},
+	} {
+		icon := testutil.FindElementByID(nodes, tc.id)
+		if icon == nil {
+			t.Fatalf("missing %s", tc.id)
+		}
+		decorative := icon.Parent
+		link := decorative.Parent
+		hidden, _ := testutil.AttrVal(decorative, "aria-hidden")
+		rel, _ := testutil.AttrVal(link, "rel")
+		if hidden != "true" || link.Data != "a" || rel != tc.rel || strings.TrimSpace(testutil.NodeText(link)) != tc.label {
+			t.Fatalf("incorrect icon markup for %s: %s", tc.label, output)
+		}
+		if tc.leading && link.FirstChild != decorative || !tc.leading && link.LastChild != decorative {
+			t.Fatalf("incorrect icon placement for %s: %s", tc.label, output)
+		}
 	}
 }

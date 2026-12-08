@@ -17,13 +17,15 @@ import (
 
 // PaginationProps holds configuration for numbered pagination.
 type PaginationProps struct {
-	CurrentPage int              // Active page (1-based). An out-of-range page above TotalPages can return to the last page.
-	TotalPages  int              // Total pages. A nonpositive value renders nothing.
-	BaseURL     string           // Page links preserve this URL's query and replace its page parameter.
-	Class       string           // Additional CSS classes for the nav.
-	Attrs       templ.Attributes // Additional developer-controlled attributes for the nav.
-	Label       string           // Navigation landmark label. Defaults to "Pagination".
-	ListClass   string           // Additional CSS classes for the page list.
+	CurrentPage  int              // Active page (1-based). An out-of-range page above TotalPages can return to the last page.
+	TotalPages   int              // Total pages. A nonpositive value renders nothing.
+	BaseURL      string           // Page links preserve this URL's query and replace its page parameter.
+	Class        string           // Additional CSS classes for the nav.
+	Attrs        templ.Attributes // Additional developer-controlled attributes for the nav.
+	Label        string           // Navigation landmark label. Defaults to "Pagination".
+	ListClass    string           // Additional CSS classes for the page list.
+	PreviousIcon templ.Component  // Optional decorative icon before Previous.
+	NextIcon     templ.Component  // Optional decorative icon after Next.
 	// LinkAttrs supplies developer-controlled attributes for each link, including
 	// Previous, Next and the current page. The component owns href, rel and aria-current.
 	LinkAttrs func(page int, href string) templ.Attributes
@@ -122,7 +124,7 @@ func Pagination(props PaginationProps) templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 64, Col: 76}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 66, Col: 76}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -163,7 +165,7 @@ func Pagination(props PaginationProps) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if current > 1 {
-				templ_7745c5c3_Err = paginationLink(props, base, min(current-1, props.TotalPages), "Previous", "prev", false).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = paginationLink(props, base, min(current-1, props.TotalPages), "Previous", "prev", false, props.PreviousIcon).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -175,14 +177,14 @@ func Pagination(props PaginationProps) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				} else {
-					templ_7745c5c3_Err = paginationLink(props, base, page, strconv.Itoa(page), "", page == current).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = paginationLink(props, base, page, strconv.Itoa(page), "", page == current, nil).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
 			}
 			if current < props.TotalPages {
-				templ_7745c5c3_Err = paginationLink(props, base, current+1, "Next", "next", false).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = paginationLink(props, base, current+1, "Next", "next", false, props.NextIcon).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -196,7 +198,7 @@ func Pagination(props PaginationProps) templ.Component {
 	})
 }
 
-func paginationLink(props PaginationProps, base *url.URL, page int, label, rel string, current bool) templ.Component {
+func paginationLink(props PaginationProps, base *url.URL, page int, label, rel string, current bool, icon templ.Component) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -251,7 +253,7 @@ func paginationLink(props PaginationProps, base *url.URL, page int, label, rel s
 		var templ_7745c5c3_Var10 templ.SafeURL
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinURLErrs(href)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 96, Col: 14}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 98, Col: 14}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -269,7 +271,7 @@ func paginationLink(props PaginationProps, base *url.URL, page int, label, rel s
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(rel)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 98, Col: 13}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 100, Col: 13}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
@@ -294,16 +296,48 @@ func paginationLink(props PaginationProps, base *url.URL, page int, label, rel s
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
+		if icon != nil && rel == "prev" {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<span aria-hidden=\"true\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = icon.Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</span> ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 104, Col: 10}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 110, Col: 10}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</a></li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, " ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if icon != nil && rel == "next" {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<span aria-hidden=\"true\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = icon.Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</span>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</a></li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
