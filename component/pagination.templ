@@ -105,11 +105,11 @@ templ paginationLink(props PaginationProps, base *url.URL, page int, label, rel 
 			{ attrs... }
 		>
 			if icon != nil && rel == "prev" {
-				<span aria-hidden="true">@icon</span>
+				<span class="inline-block align-middle" aria-hidden="true">@icon</span>{ " " }
 			}
 			{ label }
 			if icon != nil && rel == "next" {
-				<span aria-hidden="true">@icon</span>
+				{ " " }<span class="inline-block align-middle" aria-hidden="true">@icon</span>
 			}
 		</a>
 	</li>
