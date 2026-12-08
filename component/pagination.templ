@@ -1,39 +1,105 @@
 package component
 
 import (
+	"net/url"
 	"strconv"
+
 	lw "github.com/Design-Machines-Studio/livewires-templ"
 )
 
-// PaginationProps holds configuration for a pagination component.
+// PaginationProps holds configuration for numbered pagination.
 type PaginationProps struct {
-	CurrentPage int              // Current active page (1-based)
-	TotalPages  int              // Total number of pages
-	BaseURL     string           // URL pattern — page number is appended as ?page=N
-	Class       string           // Additional CSS classes from consumer
-	Attrs       templ.Attributes // Catch-all: data-*, aria-*, etc.
+	CurrentPage int              // Active page (1-based), clamped to the available range.
+	TotalPages  int              // Total pages. A nonpositive value renders nothing.
+	BaseURL     string           // Page links preserve this URL's query and replace its page parameter.
+	Class       string           // Additional CSS classes for the nav.
+	Attrs       templ.Attributes // Additional developer-controlled attributes for the nav.
+	Label       string           // Navigation landmark label. Defaults to "Pagination".
+	ListClass   string           // Additional CSS classes for the page list.
+	// LinkAttrs supplies developer-controlled attributes for each link, including
+	// Previous, Next and the current page. The component owns href, rel and aria-current.
+	LinkAttrs func(page int, href string) templ.Attributes
 }
 
-// pageURL builds a page URL from the base URL and page number.
-func pageURL(base string, page int) string {
-	return base + "?page=" + strconv.Itoa(page)
+func paginationNumbers(current, total int) []int {
+	start, end := 1, total
+	if total > 7 {
+		start = max(1, current-2)
+		end = current + min(2, total-current)
+	}
+
+	pages := make([]int, 0, end-start+5)
+	if start > 1 {
+		pages = append(pages, 1)
+		if start > 2 {
+			pages = append(pages, 0)
+		}
+	}
+	for offset := range end - start + 1 {
+		pages = append(pages, start+offset)
+	}
+	if end < total {
+		if end < total-1 {
+			pages = append(pages, 0)
+		}
+		pages = append(pages, total)
+	}
+	return pages
 }
 
-// Pagination renders a pagination nav with previous/next and page numbers.
+// Pagination renders Previous, Next and numbered links. Ranges above seven
+// pages show both endpoints and up to two pages on each side of the current page.
 templ Pagination(props PaginationProps) {
-	<nav class={ lw.ClassNames("pagination", props.Class) } aria-label="Pagination" { props.Attrs... }>
-		if props.CurrentPage > 1 {
-			<a href={ pageURL(props.BaseURL, props.CurrentPage-1) } rel="prev">Previous</a>
+	if props.TotalPages > 0 {
+		{{ current := min(max(1, props.CurrentPage), props.TotalPages) }}
+		{{ base, err := url.Parse(props.BaseURL) }}
+		if err != nil {
+			{{ base = &url.URL{} }}
 		}
-		for i := 1; i <= props.TotalPages; i++ {
-			if i == props.CurrentPage {
-				<a href={ pageURL(props.BaseURL, i) } aria-current="page">{ strconv.Itoa(i) }</a>
-			} else {
-				<a href={ pageURL(props.BaseURL, i) }>{ strconv.Itoa(i) }</a>
+		{{ label := props.Label }}
+		if label == "" {
+			{{ label = "Pagination" }}
+		}
+		<nav class={ lw.ClassNames("pagination", props.Class) } aria-label={ label } { props.Attrs... }>
+			<ol class={ props.ListClass }>
+				if current > 1 {
+					@paginationLink(props, base, current-1, "Previous", "prev", false)
+				}
+				for _, page := range paginationNumbers(current, props.TotalPages) {
+					if page == 0 {
+						<li aria-hidden="true">…</li>
+					} else {
+						@paginationLink(props, base, page, strconv.Itoa(page), "", page == current)
+					}
+				}
+				if current < props.TotalPages {
+					@paginationLink(props, base, current+1, "Next", "next", false)
+				}
+			</ol>
+		</nav>
+	}
+}
+
+templ paginationLink(props PaginationProps, base *url.URL, page int, label, rel string, current bool) {
+	{{ target := *base }}
+	{{ query := target.Query() }}
+	{{ query.Set("page", strconv.Itoa(page)) }}
+	{{ target.RawQuery = query.Encode() }}
+	{{ href := string(templ.URL(target.String())) }}
+	{{ var attrs templ.Attributes }}
+	if props.LinkAttrs != nil {
+		{{ attrs = props.LinkAttrs(page, href) }}
+	}
+	<li class={ templ.KV("current", current) }>
+		<a
+			href={ href }
+			if rel != "" {
+				rel={ rel }
 			}
-		}
-		if props.CurrentPage < props.TotalPages {
-			<a href={ pageURL(props.BaseURL, props.CurrentPage+1) } rel="next">Next</a>
-		}
-	</nav>
+			if current {
+				aria-current="page"
+			}
+			{ attrs... }
+		>{ label }</a>
+	</li>
 }
