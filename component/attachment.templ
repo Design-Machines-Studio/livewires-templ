@@ -1,0 +1,177 @@
+package component
+
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
+// Attachment states for AttachmentCardProps.State. Posted (the empty string)
+// is the default; any unknown value also renders as posted.
+const (
+	AttachmentPosted    = ""
+	AttachmentQueued    = "queued"
+	AttachmentUploading = "uploading"
+	AttachmentReady     = "ready"
+	AttachmentFailed    = "failed"
+)
+
+const (
+	attachmentDefaultSprite = "/icons/phosphor-bold.svg"
+	attachmentDefaultIcon   = "file"
+	attachmentRemoveIcon    = "trash"
+)
+
+// AttachmentListProps configures a list of file cards. Children render the cards.
+type AttachmentListProps struct {
+	Label   string           // Accessible name for the list, e.g. "Files" or "Attached files"
+	Stacked bool             // Full-width cards down a narrow box or sidebar
+	Class   string           // Additional CSS classes from consumer
+	Attrs   templ.Attributes // Developer-controlled data-*, aria-* and Datastar attributes. Never populate from untrusted input.
+}
+
+// AttachmentCardProps configures one file card. The caller formats every text:
+// the library does no byte, percent, MIME or extension handling.
+type AttachmentCardProps struct {
+	Name        string           // File name; shown in full in the DOM, truncated by CSS, repeated in title and download
+	Href        string           // Download URL for a posted card. Must be a trusted server-generated URL; templ sanitizes unsafe schemes
+	Meta        []string         // Meta parts, e.g. {"PDF", "1.4 MB"} or {"Uploading 30%", "12.6 MB"}; CSS draws the separator
+	State       string           // "" (posted), queued, uploading, ready or failed; unknown values render as posted
+	Progress    float64          // Torque loader progress for queued and uploading, clamped to 0–1; NaN becomes 0
+	Icon        string           // Sprite symbol name chosen by the caller, e.g. "file-pdf". Defaults to "file"
+	SpriteHref  string           // Sprite URL without a fragment. Defaults to "/icons/phosphor-bold.svg"
+	Removable   bool             // Render the Remove button
+	Retryable   bool             // Render the Retry button; failed state only
+	RemoveLabel string           // Remove button aria-label. Defaults to "Remove <Name>"
+	RetryLabel  string           // Retry button aria-label. Defaults to "<RetryText> <Name>"
+	RetryText   string           // Retry button visible text. Defaults to "Retry"
+	RemoveAttrs templ.Attributes // Spread on the Remove button after component attributes; on collision the component wins. Never populate from untrusted input.
+	RetryAttrs  templ.Attributes // Spread on the Retry button after component attributes; on collision the component wins. Never populate from untrusted input.
+	Actions     templ.Component  // Replaces the generated buttons inside .attachment-card-actions
+	Class       string           // Additional CSS classes from consumer
+	Attrs       templ.Attributes // Developer-controlled data-*, aria-* and Datastar attributes. Never populate from untrusted input.
+}
+
+// AttachmentRemovedProps configures the removed-file placeholder in running text.
+type AttachmentRemovedProps struct {
+	Text  string           // Caller text, e.g. "Budget draft.pdf (removed)"
+	Class string           // Additional CSS classes from consumer
+	Attrs templ.Attributes // Developer-controlled attributes. Never populate from untrusted input.
+}
+
+func attachmentState(state string) string {
+	switch state {
+	case AttachmentQueued, AttachmentUploading, AttachmentReady, AttachmentFailed:
+		return state
+	default:
+		return AttachmentPosted
+	}
+}
+
+func attachmentBusy(state string) bool {
+	s := attachmentState(state)
+	return s == AttachmentQueued || s == AttachmentUploading
+}
+
+func attachmentIconHref(props AttachmentCardProps, icon string) string {
+	return lw.DefaultStr(props.SpriteHref, attachmentDefaultSprite) + "#" + icon
+}
+
+func attachmentLinked(props AttachmentCardProps) bool {
+	return attachmentState(props.State) == AttachmentPosted && props.Href != ""
+}
+
+func attachmentRetry(props AttachmentCardProps) bool {
+	return props.Retryable && attachmentState(props.State) == AttachmentFailed
+}
+
+func attachmentHasActions(props AttachmentCardProps) bool {
+	return props.Actions != nil || props.Removable || attachmentRetry(props)
+}
+
+// AttachmentListComponent renders ul.attachment-list. Children render the cards.
+templ AttachmentListComponent(props AttachmentListProps) {
+	<ul
+		class={ lw.ClassNames("attachment-list", lw.If(props.Stacked, "attachment-list--stacked"), props.Class) }
+		role="list"
+		if props.Label != "" {
+			aria-label={ props.Label }
+		}
+		{ props.Attrs... }
+	>
+		{ children... }
+	</ul>
+}
+
+// AttachmentList renders a wrapping list of file cards (convenience wrapper).
+templ AttachmentList(label string) {
+	@AttachmentListComponent(AttachmentListProps{Label: label}) {
+		{ children... }
+	}
+}
+
+templ attachmentSpriteIcon(href string) {
+	<svg class="icon" aria-hidden="true" focusable="false" fill="currentColor"><use href={ href }></use></svg>
+}
+
+// AttachmentCardComponent renders li.attachment-card from caller-supplied state.
+// Buttons are inert until the caller adds attributes.
+templ AttachmentCardComponent(props AttachmentCardProps) {
+	<li
+		class={ lw.ClassNames("attachment-card", props.Class) }
+		if attachmentState(props.State) != AttachmentPosted {
+			data-attachment-state={ attachmentState(props.State) }
+		}
+		if attachmentBusy(props.State) {
+			aria-busy="true"
+		}
+		{ props.Attrs... }
+	>
+		<span class="attachment-card-icon" aria-hidden="true">
+			if attachmentBusy(props.State) {
+				@LoaderIconComponent(LoaderIconProps{Variant: "torque", Progress: props.Progress, State: "pending"})
+			} else {
+				@attachmentSpriteIcon(attachmentIconHref(props, lw.DefaultStr(props.Icon, attachmentDefaultIcon)))
+			}
+		</span>
+		<span class="attachment-card-text">
+			if attachmentLinked(props) {
+				<a class="attachment-card-name attachment-card-link" href={ templ.URL(props.Href) } download={ props.Name } title={ props.Name }>{ props.Name }</a>
+			} else {
+				<span class="attachment-card-name" title={ props.Name }>{ props.Name }</span>
+			}
+			<span class="attachment-card-meta">
+				for _, part := range props.Meta {
+					<span>{ part }</span>
+				}
+			</span>
+		</span>
+		if attachmentHasActions(props) {
+			<span class="attachment-card-actions">
+				if props.Actions != nil {
+					@props.Actions
+				} else {
+					if attachmentRetry(props) {
+						<button class="button button--small button--ghost" type="button" aria-label={ lw.DefaultStr(props.RetryLabel, lw.DefaultStr(props.RetryText, "Retry")+" "+props.Name) } { props.RetryAttrs... }>{ lw.DefaultStr(props.RetryText, "Retry") }</button>
+					}
+					if props.Removable {
+						<button class="button button--ghost button--icon attachment-card-remove" type="button" aria-label={ lw.DefaultStr(props.RemoveLabel, "Remove "+props.Name) } { props.RemoveAttrs... }>
+							@attachmentSpriteIcon(attachmentIconHref(props, attachmentRemoveIcon))
+						</button>
+					}
+				}
+			</span>
+		}
+	</li>
+}
+
+// AttachmentCard renders a posted file card with a download link (convenience wrapper).
+templ AttachmentCard(name, href, icon string, meta []string) {
+	@AttachmentCardComponent(AttachmentCardProps{Name: name, Href: href, Icon: icon, Meta: meta})
+}
+
+// AttachmentRemovedComponent renders a removed file's placeholder in running text. It is not a link.
+templ AttachmentRemovedComponent(props AttachmentRemovedProps) {
+	<span class={ lw.ClassNames("markdown-file-removed", props.Class) } { props.Attrs... }>{ props.Text }</span>
+}
+
+// AttachmentRemoved renders the removed-file placeholder (convenience wrapper).
+templ AttachmentRemoved(text string) {
+	@AttachmentRemovedComponent(AttachmentRemovedProps{Text: text})
+}

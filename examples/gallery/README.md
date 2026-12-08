@@ -25,7 +25,7 @@ or taken over. The index is `/`; example URLs are `/examples/relative-time`,
 `/examples/copy`, `/examples/loading`, `/examples/toast`, `/examples/sortable`,
 `/examples/inline-edit`, `/examples/combobox`, `/examples/save-status` and
 `/examples/page-header`, `/examples/comments`, `/examples/loaders`,
-`/examples/widgets`, `/examples/people-picker`, `/examples/cards`, `/examples/mention-suggestions` and `/examples/icon-picker`.
+`/examples/widgets`, `/examples/people-picker`, `/examples/cards`, `/examples/mention-suggestions`, `/examples/icon-picker` and `/examples/file-cards`.
 
 The runner uses the host-selected user installation from Claude's
 `installed_plugins.json`, checks its plugin identity/version, and invokes the
@@ -100,7 +100,7 @@ Do not prune shared Docker resources or delete another worktree's state.
 ## Locked assets
 
 `assets.lock.json` records exact Live Wires revision
-`9117f460c01cadd0e7fa803df19b137628508c7f` (v2.29.1), source URLs, SHA-256 hashes, sizes
+`724510e75e2b9dc335c250a714281b23a2235ee2` (v2.30.0), source URLs, SHA-256 hashes, sizes
 and license provenance. Required files are fetched from that revision into the
 instance's external development cache, never from a mutable producer checkout,
 Vite server or floating CDN. The save-status example uses the producer's exact
@@ -212,3 +212,19 @@ Moving the lock from v2.29.0 to v2.29.1 changed only `main.css` and
 `icon-picker.js`, which fix livewires#43–#47. The icon-picker spec asserts each
 fix: Remove keys, no `aria-haspopup`, Recent buttons, the no-JS Remove focus,
 and the forced-colors checked border.
+
+Moving the lock from v2.29.1 to v2.30.0 changed only `main.css`, which adds
+the file card styles (livewires#49). The other pinned files are byte-identical.
+
+The `/examples/file-cards` route renders the actual `component.Attachment*`
+components with Live Wires v2.30.0 and the pinned Phosphor Bold sprite. It
+shows posted cards under a message-like block, every upload state, a long name
+and a name that needs escaping, a stacked list in a narrow box, the removed-file
+placeholder in running text, and stacked lists in inherited, light and dark
+schemes. Nothing uploads, file links save the page itself as a placeholder file, and
+Remove and Retry have no behaviour. All names, sizes and progress text are placeholder data
+formatted by the page. `tests/file-cards.spec.mjs` covers 320, 375, 768 and
+1280px in light and dark, 200% CSS zoom (not native browser zoom), forced
+colors and reduced motion, and
+captures the producer manual page when `PRODUCER_MANUAL` is set. See
+[the API contract](../../docs/file-cards.md).
