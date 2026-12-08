@@ -17,7 +17,7 @@ import (
 
 // PaginationProps holds configuration for numbered pagination.
 type PaginationProps struct {
-	CurrentPage int              // Active page (1-based), clamped to the available range.
+	CurrentPage int              // Active page (1-based). An out-of-range page above TotalPages can return to the last page.
 	TotalPages  int              // Total pages. A nonpositive value renders nothing.
 	BaseURL     string           // Page links preserve this URL's query and replace its page parameter.
 	Class       string           // Additional CSS classes for the nav.
@@ -79,7 +79,8 @@ func Pagination(props PaginationProps) templ.Component {
 		}
 		ctx = templ.ClearChildren(ctx)
 		if props.TotalPages > 0 {
-			current := min(max(1, props.CurrentPage), props.TotalPages)
+			current := max(1, props.CurrentPage)
+			window := min(current, props.TotalPages)
 			base, err := url.Parse(props.BaseURL)
 			if err != nil {
 				base = &url.URL{}
@@ -121,7 +122,7 @@ func Pagination(props PaginationProps) templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 63, Col: 76}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 64, Col: 76}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -162,12 +163,12 @@ func Pagination(props PaginationProps) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if current > 1 {
-				templ_7745c5c3_Err = paginationLink(props, base, current-1, "Previous", "prev", false).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = paginationLink(props, base, min(current-1, props.TotalPages), "Previous", "prev", false).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			for _, page := range paginationNumbers(current, props.TotalPages) {
+			for _, page := range paginationNumbers(window, props.TotalPages) {
 				if page == 0 {
 					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<li aria-hidden=\"true\">…</li>")
 					if templ_7745c5c3_Err != nil {
@@ -250,7 +251,7 @@ func paginationLink(props PaginationProps, base *url.URL, page int, label, rel s
 		var templ_7745c5c3_Var10 templ.SafeURL
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinURLErrs(href)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 95, Col: 14}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 96, Col: 14}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -268,7 +269,7 @@ func paginationLink(props PaginationProps, base *url.URL, page int, label, rel s
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(rel)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 97, Col: 13}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 98, Col: 13}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
@@ -296,7 +297,7 @@ func paginationLink(props PaginationProps, base *url.URL, page int, label, rel s
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 103, Col: 10}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/pagination.templ`, Line: 104, Col: 10}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 		if templ_7745c5c3_Err != nil {

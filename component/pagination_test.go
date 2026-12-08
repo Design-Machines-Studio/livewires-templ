@@ -26,7 +26,7 @@ func TestPaginationRanges(t *testing.T) {
 		{"end", 50, 50, "Previous 1 … 48 49 50", "50"},
 		{"one", 1, 1, "1", "1"},
 		{"empty", 5, 0, "", ""},
-		{"out of range", 55, 50, "Previous 1 … 48 49 50", "50"},
+		{"out of range", 55, 50, "Previous 1 … 48 49 50", ""},
 		{"huge", math.MaxInt, math.MaxInt, "Previous 1 … " + strconv.Itoa(math.MaxInt-2) + " " + strconv.Itoa(math.MaxInt-1) + " " + strconv.Itoa(math.MaxInt), strconv.Itoa(math.MaxInt)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -61,7 +61,11 @@ func TestPaginationRanges(t *testing.T) {
 					active = append(active, label)
 				}
 			}
-			if strings.Join(labels, " ") != tc.want || !slices.Equal(active, []string{tc.active}) {
+			var wantActive []string
+			if tc.active != "" {
+				wantActive = []string{tc.active}
+			}
+			if strings.Join(labels, " ") != tc.want || !slices.Equal(active, wantActive) {
 				t.Fatalf("labels %v, current %v", labels, active)
 			}
 		})
