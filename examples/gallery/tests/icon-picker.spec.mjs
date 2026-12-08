@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 
 // Live Wires v2.29.1, the lock revision that supplies icon-picker.js and the Phosphor sprite.
-const producer = '9117f460c01cadd0e7fa803df19b137628508c7f';
+const producer = '724510e75e2b9dc335c250a714281b23a2235ee2';
 const route = '/examples/icon-picker';
 
 const watchErrors = page => {

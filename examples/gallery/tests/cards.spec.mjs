@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 
-const producer = '9117f460c01cadd0e7fa803df19b137628508c7f';
+const producer = '724510e75e2b9dc335c250a714281b23a2235ee2';
 const referenceFixture = new URL('../../../component/testdata/livewires/card-summary-reference.html', import.meta.url);
 
 const measureLines = node => {
