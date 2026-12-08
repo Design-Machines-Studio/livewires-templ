@@ -70,7 +70,7 @@ for (const width of [320, 375, 768, 1280]) {
         expect(await hitClosest(page, point, 'a.attachment-card-link')).toContain('attachment-card-link');
       }
 
-      // Remove and Retry sit above the link on posted and failed cards.
+      // Remove sits above the posted card's link. Retry on a failed card receives its own hits.
       const bylaws = page.locator('#state-files > li').last();
       await bylaws.scrollIntoViewIfNeeded();
       const removeBox = await bylaws.locator('.attachment-card-remove').boundingBox();
@@ -157,7 +157,7 @@ for (const width of [320, 375, 768, 1280]) {
   }
 }
 
-test('file cards at 200% CSS zoom, forced colors and reduced motion', async ({ browser, request }, info) => {
+test('file cards at 200% CSS zoom (not native browser zoom), forced colors and reduced motion', async ({ browser, request }, info) => {
   for (const colorScheme of ['light', 'dark']) {
     const { context, page, errors } = await open(browser, request, 1280, colorScheme);
     await page.evaluate(() => { document.documentElement.style.zoom = '2'; });

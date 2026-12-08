@@ -39,7 +39,7 @@ type AttachmentCardProps struct {
 	Removable   bool             // Render the Remove button
 	Retryable   bool             // Render the Retry button; failed state only
 	RemoveLabel string           // Remove button aria-label. Defaults to "Remove <Name>"
-	RetryLabel  string           // Retry button aria-label. Defaults to "Retry <Name>"
+	RetryLabel  string           // Retry button aria-label. Defaults to "<RetryText> <Name>"
 	RetryText   string           // Retry button visible text. Defaults to "Retry"
 	RemoveAttrs templ.Attributes // Spread on the Remove button after component attributes; on collision the component wins. Never populate from untrusted input.
 	RetryAttrs  templ.Attributes // Spread on the Retry button after component attributes; on collision the component wins. Never populate from untrusted input.
@@ -148,7 +148,7 @@ templ AttachmentCardComponent(props AttachmentCardProps) {
 					@props.Actions
 				} else {
 					if attachmentRetry(props) {
-						<button class="button button--small button--ghost" type="button" aria-label={ lw.DefaultStr(props.RetryLabel, "Retry "+props.Name) } { props.RetryAttrs... }>{ lw.DefaultStr(props.RetryText, "Retry") }</button>
+						<button class="button button--small button--ghost" type="button" aria-label={ lw.DefaultStr(props.RetryLabel, lw.DefaultStr(props.RetryText, "Retry")+" "+props.Name) } { props.RetryAttrs... }>{ lw.DefaultStr(props.RetryText, "Retry") }</button>
 					}
 					if props.Removable {
 						<button class="button button--ghost button--icon attachment-card-remove" type="button" aria-label={ lw.DefaultStr(props.RemoveLabel, "Remove "+props.Name) } { props.RemoveAttrs... }>

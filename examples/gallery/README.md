@@ -221,9 +221,10 @@ components with Live Wires v2.30.0 and the pinned Phosphor Bold sprite. It
 shows posted cards under a message-like block, every upload state, a long name
 and a name that needs escaping, a stacked list in a narrow box, the removed-file
 placeholder in running text, and stacked lists in inherited, light and dark
-schemes. Nothing uploads, links point back at the page, and Remove and Retry
-have no behaviour. All names, sizes and progress text are placeholder data
+schemes. Nothing uploads, file links save the page itself as a placeholder file, and
+Remove and Retry have no behaviour. All names, sizes and progress text are placeholder data
 formatted by the page. `tests/file-cards.spec.mjs` covers 320, 375, 768 and
-1280px in light and dark, 200% CSS zoom, forced colors and reduced motion, and
+1280px in light and dark, 200% CSS zoom (not native browser zoom), forced
+colors and reduced motion, and
 captures the producer manual page when `PRODUCER_MANUAL` is set. See
 [the API contract](../../docs/file-cards.md).

@@ -47,7 +47,7 @@ type AttachmentCardProps struct {
 	Removable   bool             // Render the Remove button
 	Retryable   bool             // Render the Retry button; failed state only
 	RemoveLabel string           // Remove button aria-label. Defaults to "Remove <Name>"
-	RetryLabel  string           // Retry button aria-label. Defaults to "Retry <Name>"
+	RetryLabel  string           // Retry button aria-label. Defaults to "<RetryText> <Name>"
 	RetryText   string           // Retry button visible text. Defaults to "Retry"
 	RemoveAttrs templ.Attributes // Spread on the Remove button after component attributes; on collision the component wins. Never populate from untrusted input.
 	RetryAttrs  templ.Attributes // Spread on the Retry button after component attributes; on collision the component wins. Never populate from untrusted input.
@@ -492,9 +492,9 @@ func AttachmentCardComponent(props AttachmentCardProps) templ.Component {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var20 string
-					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(lw.DefaultStr(props.RetryLabel, "Retry "+props.Name))
+					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(lw.DefaultStr(props.RetryLabel, lw.DefaultStr(props.RetryText, "Retry")+" "+props.Name))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/attachment.templ`, Line: 151, Col: 136}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/attachment.templ`, Line: 151, Col: 171}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -515,7 +515,7 @@ func AttachmentCardComponent(props AttachmentCardProps) templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(lw.DefaultStr(props.RetryText, "Retry"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/attachment.templ`, Line: 151, Col: 204}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/attachment.templ`, Line: 151, Col: 239}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {

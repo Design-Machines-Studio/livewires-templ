@@ -45,7 +45,7 @@ and the render tests compare against them.
 | | `SpriteHref` | Sprite URL without a fragment. Defaults to `/icons/phosphor-bold.svg`, the same default as `form.IconPicker` |
 | | `Removable` | Renders the Remove button |
 | | `Retryable` | Renders Retry before Remove. Only in the `failed` state |
-| | `RemoveLabel`, `RetryLabel` | Replace the default `aria-label` values `Remove <Name>` and `Retry <Name>` |
+| | `RemoveLabel`, `RetryLabel` | Replace the default `aria-label` values `Remove <Name>` and `<RetryText> <Name>`. Keep the visible text in any custom label |
 | | `RetryText` | Retry's visible text. Defaults to `Retry` |
 | | `RemoveAttrs`, `RetryAttrs` | Spread on each button after the component's attributes |
 | | `Actions` | Replaces the generated buttons inside `.attachment-card-actions` |

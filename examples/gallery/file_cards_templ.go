@@ -111,7 +111,7 @@ func fileCardsExample() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<p>Nothing uploads. Remove and Retry do nothing.</p><section class=\"stack\" aria-labelledby=\"file-message-heading\"><h2 id=\"file-message-heading\">Under a message</h2><article class=\"box stack-compact\" data-gallery-file-cards=\"message\"><p><strong>Ada</strong> shared the budget pack for Thursday.</p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<p>Nothing uploads. File links save this page as a placeholder file. Remove and Retry do nothing.</p><section class=\"stack\" aria-labelledby=\"file-message-heading\"><h2 id=\"file-message-heading\">Under a message</h2><article class=\"box stack-compact\" data-gallery-file-cards=\"message\"><p><strong>Ada</strong> shared the budget pack for Thursday.</p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
