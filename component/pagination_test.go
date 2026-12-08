@@ -25,14 +25,15 @@ func TestPaginationRanges(t *testing.T) {
 		{"middle", 25, 50, "Previous 1 … 23 24 25 26 27 … 50 Next", "25"},
 		{"end", 50, 50, "Previous 1 … 48 49 50", "50"},
 		{"one", 1, 1, "1", "1"},
-		{"empty", 5, 0, "", ""},
+		{"empty", 1, 0, "", ""},
+		{"stale empty", 5, 0, "Previous", ""},
 		{"out of range", 55, 50, "Previous 1 … 48 49 50", ""},
 		{"huge", math.MaxInt, math.MaxInt, "Previous 1 … " + strconv.Itoa(math.MaxInt-2) + " " + strconv.Itoa(math.MaxInt-1) + " " + strconv.Itoa(math.MaxInt), strconv.Itoa(math.MaxInt)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			output := testutil.RenderToString(t, Pagination(PaginationProps{CurrentPage: tc.current, TotalPages: tc.total, BaseURL: "/items"}))
 			nodes := testutil.ParseFragment(t, output)
-			if tc.total == 0 {
+			if tc.want == "" {
 				if len(nodes) != 0 {
 					t.Fatalf("empty pagination: %s", output)
 				}
@@ -69,6 +70,28 @@ func TestPaginationRanges(t *testing.T) {
 				t.Fatalf("labels %v, current %v", labels, active)
 			}
 		})
+	}
+}
+
+func TestPaginationStaleEmptyLink(t *testing.T) {
+	var callbackPage int
+	var callbackURL string
+	output := testutil.RenderToString(t, Pagination(PaginationProps{
+		CurrentPage: 5, TotalPages: 0, BaseURL: "/items?tag=a&page=5#results",
+		LinkAttrs: func(page int, href string) templ.Attributes {
+			callbackPage, callbackURL = page, href
+			return templ.Attributes{"data-nav": "items"}
+		},
+	}))
+	link := testutil.FindElement(testutil.ParseFragment(t, output), "a")
+	if link == nil {
+		t.Fatal("missing return link")
+	}
+	href, _ := testutil.AttrVal(link, "href")
+	rel, _ := testutil.AttrVal(link, "rel")
+	nav, _ := testutil.AttrVal(link, "data-nav")
+	if href != "/items?page=1&tag=a#results" || rel != "prev" || nav != "items" || callbackPage != 1 || callbackURL != href {
+		t.Fatalf("unexpected return link or callback: %s, page %d, URL %q", output, callbackPage, callbackURL)
 	}
 }
 

@@ -10,7 +10,7 @@ import (
 // PaginationProps holds configuration for numbered pagination.
 type PaginationProps struct {
 	CurrentPage int              // Active page (1-based). An out-of-range page above TotalPages can return to the last page.
-	TotalPages  int              // Total pages. A nonpositive value renders nothing.
+	TotalPages  int              // Total pages. Zero allows a return to page 1 from a stale page.
 	BaseURL     string           // Page links preserve this URL's query and replace its page parameter.
 	Class       string           // Additional CSS classes for the nav.
 	Attrs       templ.Attributes // Additional developer-controlled attributes for the nav.
@@ -52,8 +52,8 @@ func paginationNumbers(current, total int) []int {
 // Pagination renders Previous, Next and numbered links. Ranges above seven
 // pages show both endpoints and up to two pages on each side of the current page.
 templ Pagination(props PaginationProps) {
-	if props.TotalPages > 0 {
-		{{ current := max(1, props.CurrentPage) }}
+	{{ current := max(1, props.CurrentPage) }}
+	if props.TotalPages > 0 || (props.TotalPages == 0 && current > 1) {
 		{{ window := min(current, props.TotalPages) }}
 		{{ base, err := url.Parse(props.BaseURL) }}
 		if err != nil {
@@ -66,7 +66,7 @@ templ Pagination(props PaginationProps) {
 		<nav class={ lw.ClassNames("pagination", props.Class) } aria-label={ label } { props.Attrs... }>
 			<ol class={ props.ListClass }>
 				if current > 1 {
-					@paginationLink(props, base, min(current-1, props.TotalPages), "Previous", "prev", false, props.PreviousIcon)
+					@paginationLink(props, base, max(1, min(current-1, props.TotalPages)), "Previous", "prev", false, props.PreviousIcon)
 				}
 				for _, page := range paginationNumbers(window, props.TotalPages) {
 					if page == 0 {

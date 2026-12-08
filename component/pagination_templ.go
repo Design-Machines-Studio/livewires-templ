@@ -18,7 +18,7 @@ import (
 // PaginationProps holds configuration for numbered pagination.
 type PaginationProps struct {
 	CurrentPage  int              // Active page (1-based). An out-of-range page above TotalPages can return to the last page.
-	TotalPages   int              // Total pages. A nonpositive value renders nothing.
+	TotalPages   int              // Total pages. Zero allows a return to page 1 from a stale page.
 	BaseURL      string           // Page links preserve this URL's query and replace its page parameter.
 	Class        string           // Additional CSS classes for the nav.
 	Attrs        templ.Attributes // Additional developer-controlled attributes for the nav.
@@ -80,8 +80,8 @@ func Pagination(props PaginationProps) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		if props.TotalPages > 0 {
-			current := max(1, props.CurrentPage)
+		current := max(1, props.CurrentPage)
+		if props.TotalPages > 0 || (props.TotalPages == 0 && current > 1) {
 			window := min(current, props.TotalPages)
 			base, err := url.Parse(props.BaseURL)
 			if err != nil {
@@ -165,7 +165,7 @@ func Pagination(props PaginationProps) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if current > 1 {
-				templ_7745c5c3_Err = paginationLink(props, base, min(current-1, props.TotalPages), "Previous", "prev", false, props.PreviousIcon).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = paginationLink(props, base, max(1, min(current-1, props.TotalPages)), "Previous", "prev", false, props.PreviousIcon).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
