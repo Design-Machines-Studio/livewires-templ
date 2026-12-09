@@ -509,5 +509,6 @@ and short supplemental help. IDs must be unique on the page. The label names
 the icon button for assistive technology. The text appears in the tooltip.
 
 Tap, click, Enter and Space activate the native popover, including without
-JavaScript. Assembly adds hover, keyboard focus and viewport placement using
-the [Live Wires markup contract](https://github.com/Design-Machines-Studio/livewires/blob/17d388166126e4f0a7dd615016c905d82855681f/docs/tooltips.md).
+JavaScript. Assembly adds viewport placement and, with standard motion, delayed
+hover and keyboard focus using
+the [Live Wires markup contract](https://github.com/Design-Machines-Studio/livewires/blob/b42acef4c7aea7e45d4caa8b86399b6649197299/docs/tooltips.md).
