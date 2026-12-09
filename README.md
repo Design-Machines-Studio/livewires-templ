@@ -504,14 +504,10 @@ Automatic metric sizing is prepared but unreleased: the shared default adapts to
 
 ### Tooltip
 
-Use `component.TooltipLabelAttrs("Search")` on a trigger that already has a
-name. For a separate description, render `component.Tooltip(id, text)` and
-spread `component.TooltipTargetAttrs(id, true, false)` on its trigger.
-IDs must be unique on the page. A tooltip contains supplemental text only.
+Use `component.Tooltip(id, label, text)` to render a circled information icon
+and short supplemental help. IDs must be unique on the page. The label names
+the icon button for assistive technology. The text appears in the tooltip.
 
-For dedicated help that also opens by tap, Enter or Space, set
-`TooltipProps.Activate` and pass `true` as the last argument to
-`TooltipTargetAttrs`. This uses a native popover without JavaScript.
-Ordinary label hints require the host enhancement, while the control remains
-named and usable without it. Assembly provides the hover, focus and Escape
-behavior. See the [Live Wires markup contract](https://github.com/Design-Machines-Studio/livewires/blob/0acd490bbb53738fad843a39b5a749864fb7aea4/docs/tooltips.md).
+Tap, click, Enter and Space activate the native popover, including without
+JavaScript. Assembly adds hover, keyboard focus and viewport placement using
+the [Live Wires markup contract](https://github.com/Design-Machines-Studio/livewires/blob/17d388166126e4f0a7dd615016c905d82855681f/docs/tooltips.md).

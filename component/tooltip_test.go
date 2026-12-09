@@ -8,34 +8,26 @@ import (
 	"github.com/a-h/templ"
 )
 
-func TestTooltipRendersTextDescription(t *testing.T) {
+func TestTooltipRendersNamedInfoIconAndText(t *testing.T) {
 	var html strings.Builder
 	err := TooltipComponent(TooltipProps{
-		ID: "help", Text: "<details>", Activate: true,
+		ID: "help", Label: "Allowed files", Text: "<details>",
 		Class: "custom", Attrs: templ.Attributes{"data-example": "help"},
 	}).Render(context.Background(), &html)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `<span id="help" class="tooltip tooltip-surface custom" role="tooltip" popover="auto" data-example="help">&lt;details&gt;</span>`
-	if got := html.String(); got != want {
-		t.Fatalf("tooltip = %q, want %q", got, want)
-	}
-}
-
-func TestTooltipTriggerAttributes(t *testing.T) {
-	attrs := TooltipTargetAttrs("help", true, true)
-	for _, key := range []string{"data-tooltip-target", "aria-describedby", "popovertarget"} {
-		if attrs[key] != "help" {
-			t.Errorf("%s = %v", key, attrs[key])
+	got := html.String()
+	for _, want := range []string{
+		`<button type="button" class="tooltip-trigger" aria-label="Allowed files" aria-describedby="help" data-tooltip-target="help" popovertarget="help"><svg`,
+		`<circle cx="12" cy="12" r="9"`,
+		`<span id="help" class="tooltip tooltip-surface custom" role="tooltip" popover="auto" data-example="help">&lt;details&gt;</span>`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("tooltip missing %q in %q", want, got)
 		}
 	}
-	attrs = TooltipTargetAttrs("label", false, false)
-	if len(attrs) != 1 || attrs["data-tooltip-target"] != "label" {
-		t.Errorf("label target attrs = %v", attrs)
-	}
-	attrs = TooltipLabelAttrs("Search")
-	if len(attrs) != 1 || attrs["data-tooltip-text"] != "Search" {
-		t.Errorf("label attrs = %v", attrs)
+	if strings.Contains(got, ">Allowed files<") {
+		t.Error("the trigger must remain icon only")
 	}
 }
