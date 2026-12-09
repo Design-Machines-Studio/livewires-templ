@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 
-const producer = '724510e75e2b9dc335c250a714281b23a2235ee2'; // lock revision (v2.30.0); this example's reference HTML is unchanged since aad7e38 (v2.25.0)
+const producer = '76125e21aeddc83e32a5d5f89b18b8892397c554'; // lock revision (v2.31.0); this example's reference HTML is unchanged since aad7e38 (v2.25.0)
 const producerReference = new URL('../../../form/testdata/livewires/people-picker-reference.html', import.meta.url);
 const schemes = ['light', 'dark', 'no-preference'];
 

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 
-const revision = '724510e75e2b9dc335c250a714281b23a2235ee2';
+const revision = '76125e21aeddc83e32a5d5f89b18b8892397c554';
 const route = '/examples/mention-suggestions';
 const editorOf = (page, id = 'mention') => page.locator(`#${id}-editor`);
 const popupOf = (page, id = 'mention') => page.locator(`#${id}-popup`);

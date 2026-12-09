@@ -511,4 +511,4 @@ the icon button for assistive technology. The text appears in the tooltip.
 Tap, click, Enter and Space activate the native popover, including without
 JavaScript. Assembly adds viewport placement and, with standard motion, delayed
 hover and keyboard focus using
-the [Live Wires markup contract](https://github.com/Design-Machines-Studio/livewires/blob/b42acef4c7aea7e45d4caa8b86399b6649197299/docs/tooltips.md).
+the [Live Wires v2.31.0 tooltip contract](https://github.com/Design-Machines-Studio/livewires/blob/v2.31.0/docs/tooltips.md).
