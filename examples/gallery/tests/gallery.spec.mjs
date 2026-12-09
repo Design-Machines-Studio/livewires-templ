@@ -38,6 +38,8 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 1000 }], ['
 }
 
 test('relative time enhances valid date and retains invalid fallback', async ({ page }) => {
+  // Keep the gallery's fixed October 10 date within the relative display window.
+  await page.clock.setFixedTime(new Date('2026-10-10T12:00:00Z'));
   await page.goto('/examples/relative-time');
   await expect(page.locator('[data-relative-time-output]').first()).toBeVisible();
   await expect(page.getByText('Unknown date; absolute fallback remains visible.')).toBeVisible();

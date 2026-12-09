@@ -1,0 +1,28 @@
+package component
+
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
+// TooltipProps describes a tooltip with a dedicated, named information button.
+type TooltipProps struct {
+	ID string
+	Label string
+	Text string
+	Class string
+	Attrs templ.Attributes
+}
+
+// TooltipComponent renders the information icon and its native popup.
+templ TooltipComponent(props TooltipProps) {
+	<button type="button" class="tooltip-trigger" aria-label={ props.Label } aria-describedby={ props.ID } data-tooltip-target={ props.ID } popovertarget={ props.ID }>
+		<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+			<circle cx="12" cy="12" r="9"/>
+			<path stroke-linecap="round" d="M12 11v5m0-8h.01"/>
+		</svg>
+	</button>
+	<span id={ props.ID } class={ lw.ClassNames("tooltip tooltip-surface", props.Class) } role="tooltip" popover="auto" { props.Attrs... }>{ props.Text }{ children... }</span>
+}
+
+// Tooltip renders a named information button with supplemental text.
+templ Tooltip(id, label, text string) {
+	@TooltipComponent(TooltipProps{ID: id, Label: label, Text: text})
+}

@@ -100,7 +100,7 @@ Do not prune shared Docker resources or delete another worktree's state.
 ## Locked assets
 
 `assets.lock.json` records exact Live Wires revision
-`724510e75e2b9dc335c250a714281b23a2235ee2` (v2.30.0), source URLs, SHA-256 hashes, sizes
+`76125e21aeddc83e32a5d5f89b18b8892397c554` (v2.31.0), source URLs, SHA-256 hashes, sizes
 and license provenance. Required files are fetched from that revision into the
 instance's external development cache, never from a mutable producer checkout,
 Vite server or floating CDN. The save-status example uses the producer's exact
@@ -217,7 +217,7 @@ Moving the lock from v2.29.1 to v2.30.0 changed only `main.css`, which adds
 the file card styles (livewires#49). The other pinned files are byte-identical.
 
 The `/examples/file-cards` route renders the actual `component.Attachment*`
-components with Live Wires v2.30.0 and the pinned Phosphor Bold sprite. It
+components with Live Wires v2.31.0 and the pinned Phosphor Bold sprite. It
 shows posted cards under a message-like block, every upload state, a long name
 and a name that needs escaping, a stacked list in a narrow box, the removed-file
 placeholder in running text, and stacked lists in inherited, light and dark
@@ -228,3 +228,6 @@ formatted by the page. `tests/file-cards.spec.mjs` covers 320, 375, 768 and
 colors and reduced motion, and
 captures the producer manual page when `PRODUCER_MANUAL` is set. See
 [the API contract](../../docs/file-cards.md).
+
+Moving the lock from v2.30.0 to v2.31.0 changed only `main.css`, which adds
+the tooltip styles (livewires#51). The other pinned files are byte-identical.

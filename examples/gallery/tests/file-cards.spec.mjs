@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 
-const producer = '724510e75e2b9dc335c250a714281b23a2235ee2'; // v2.30.0
+const producer = '76125e21aeddc83e32a5d5f89b18b8892397c554'; // v2.31.0
 const longName = 'Membership roster with emergency contacts, dietary notes and the full 2027 volunteer schedule.xlsx';
 const escapedName = `Q&A <draft> "final" 'v2'.pdf`;
 

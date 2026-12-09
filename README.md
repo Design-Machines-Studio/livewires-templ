@@ -501,3 +501,14 @@ File cards: `component.AttachmentList`, `AttachmentCard` and `AttachmentRemoved`
 Icon picker: `form.IconPicker` renders the Live Wires v2.29.0 icon picker from a caller-supplied icon subset. The server validates submissions against that subset; the optional Live Wires enhancer adds search, Recent and keyboard movement. See [the icon picker API and hosting contract](docs/icon-picker.md), including the global focus-ring changes v2.29.0 brings.
 
 Automatic metric sizing is prepared but unreleased: the shared default adapts to its cell width and formatted-value length, with explicit size overrides preserved. See [the widget contract](docs/widgets.md).
+
+### Tooltip
+
+Use `component.Tooltip(id, label, text)` to render a circled information icon
+and short supplemental help. IDs must be unique on the page. The label names
+the icon button for assistive technology. The text appears in the tooltip.
+
+Tap, click, Enter and Space activate the native popover, including without
+JavaScript. Assembly adds viewport placement and, with standard motion, delayed
+hover and keyboard focus using
+the [Live Wires v2.31.0 tooltip contract](https://github.com/Design-Machines-Studio/livewires/blob/v2.31.0/docs/tooltips.md).

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 
-const producer = '724510e75e2b9dc335c250a714281b23a2235ee2'; // lock revision (v2.30.0); the retained reference HTML is from aad7e38 (v2.25.0). v2.29.0 added metric auto-sizing cases to the producer page, which this fixture does not cover.
+const producer = '76125e21aeddc83e32a5d5f89b18b8892397c554'; // lock revision (v2.31.0); the retained reference HTML is from aad7e38 (v2.25.0). v2.29.0 added metric auto-sizing cases to the producer page, which this fixture does not cover.
 
 for (const width of [1440, 768, 640, 375, 320]) {
   test(`widgets ${width}px: anatomy, inherited themes and complete wrapping`, async ({ page, request }, info) => {
