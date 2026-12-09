@@ -501,3 +501,17 @@ File cards: `component.AttachmentList`, `AttachmentCard` and `AttachmentRemoved`
 Icon picker: `form.IconPicker` renders the Live Wires v2.29.0 icon picker from a caller-supplied icon subset. The server validates submissions against that subset; the optional Live Wires enhancer adds search, Recent and keyboard movement. See [the icon picker API and hosting contract](docs/icon-picker.md), including the global focus-ring changes v2.29.0 brings.
 
 Automatic metric sizing is prepared but unreleased: the shared default adapts to its cell width and formatted-value length, with explicit size overrides preserved. See [the widget contract](docs/widgets.md).
+
+### Tooltip
+
+Use `component.TooltipLabelAttrs("Search")` on a trigger that already has a
+name. For a separate description, render `component.Tooltip(id, text)` and
+spread `component.TooltipTargetAttrs(id, true, false)` on its trigger.
+IDs must be unique on the page. A tooltip contains supplemental text only.
+
+For dedicated help that also opens by tap, Enter or Space, set
+`TooltipProps.Activate` and pass `true` as the last argument to
+`TooltipTargetAttrs`. This uses a native popover without JavaScript.
+Ordinary label hints require the host enhancement, while the control remains
+named and usable without it. Assembly provides the hover, focus and Escape
+behavior. See the [Live Wires markup contract](https://github.com/Design-Machines-Studio/livewires/blob/0acd490bbb53738fad843a39b5a749864fb7aea4/docs/tooltips.md).
