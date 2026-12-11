@@ -14,6 +14,11 @@ type RadioProps struct {
 	Error    string           // Error message; when non-empty, applies error variant and aria attributes
 	Class    string           // Additional CSS classes from consumer
 	Attrs    templ.Attributes // Catch-all: data-*, aria-*, etc.
+	ID string                   // Optional explicit input ID
+	ErrorSignal string          // Developer-controlled Datastar signal name
+	LabelHidden bool            // Visually hide the label
+	HintContent templ.Component // Rich hint, in place of Hint
+	InputAttrs templ.Attributes // Attributes on the radio input
 }
 
 // radioInputAttrs builds conditional attributes for the radio input.
@@ -35,34 +40,66 @@ func radioVariant(props RadioProps) string {
 // radioBaseID derives the id prefix for a single radio. Option values are
 // unique within a radio group, so name+value is unique across the group.
 func radioBaseID(props RadioProps) string {
+	if props.ID != "" {
+		return controlID(props.ID)
+	}
 	return optionBaseID(props.Name, props.Value)
 }
 
-// radioAriaAttrs wires the input to the label and hint spans nested inside the
-// label that wraps it.
-func radioAriaAttrs(props RadioProps) templ.Attributes {
-	return wrappedAriaAttrs(radioBaseID(props), props.Label, props.Hint, lw.If(props.Error != "", errorID(props.Name)))
+func radioErrorID(props RadioProps, base string) string {
+	if props.ID != "" || props.ErrorSignal != "" {
+		return base + "-error"
+	}
+	return errorID(props.Name)
+}
+
+func radioAriaAttrs(props RadioProps, base, errID string) templ.Attributes {
+	if props.HintContent != nil {
+		attrs := describedByControlAttrs(base, "hint", "")
+		if errID != "" {
+			attrs["aria-describedby"] = base + "-hint " + errID
+		}
+		return attrs
+	}
+	return wrappedAriaAttrs(base, props.Label, props.Hint, errID)
+}
+
+templ radioLabelBody(props RadioProps, base string) {
+	if props.HintContent == nil && !props.LabelHidden {
+		@wrappedLabelBody(base, props.Label, props.Hint)
+	} else {
+		if props.Label != "" {
+			<span id={ labelSpanID(base) } class={ templ.KV("visually-hidden", props.LabelHidden) }>{ props.Label }</span>
+		}
+		if props.HintContent == nil && props.Hint != "" {
+			<span id={ hintSpanID(base) } class="hint block">{ props.Hint }</span>
+		}
+	}
 }
 
 // Radio renders a styled radio button with label and optional hint.
 templ Radio(props RadioProps) {
+	{{ base := radioBaseID(props) }}
+	{{ errID := lw.If(props.Error != "" || props.ErrorSignal != "", radioErrorID(props, base)) }}
 	<div>
 		<label class={ lw.ClassNames("radio", lw.VariantClass("radio", radioVariant(props)), props.Class) } { props.Attrs... }>
 			<input
 				type="radio"
 				name={ props.Name }
 				value={ props.Value }
-				if props.Error != "" {
-					aria-invalid="true"
+				if props.ID != "" || props.ErrorSignal != "" || props.LabelHidden || props.HintContent != nil {
+					id={ base }
 				}
-				{ radioAriaAttrs(props)... }
+				{ controlFeedbackAttrs(radioAriaAttrs(props, base, errID), props.Error, props.ErrorSignal, false)... }
 				{ radioInputAttrs(props)... }
+				{ props.InputAttrs... }
 			/>
-			@wrappedLabelBody(radioBaseID(props), props.Label, props.Hint)
+			@radioLabelBody(props, base)
 		</label>
-		if props.Error != "" {
-			<p id={ errorID(props.Name) } class="error" role="alert">{ props.Error }</p>
+		if props.HintContent != nil {
+			@controlHint(hintSpanID(base), "", props.HintContent)
 		}
+		@controlError(errID, props.Error, props.ErrorSignal)
 	</div>
 }
 
@@ -82,6 +119,11 @@ type RadioOption struct {
 	Label    string
 	Hint     string // Supporting text shown beneath the label
 	Disabled bool
+	ID string                   // Optional explicit input ID
+	ErrorSignal string          // Developer-controlled Datastar signal name
+	LabelHidden bool            // Visually hide the label
+	HintContent templ.Component // Rich hint, in place of Hint
+	InputAttrs templ.Attributes // Attributes on the radio input
 }
 
 // RadioGroupProps holds configuration for a group of radio buttons.
@@ -123,6 +165,11 @@ templ RadioGroup(props RadioGroupProps) {
 						Value:    opt.Value,
 						Label:    opt.Label,
 						Hint:     opt.Hint,
+						ID:          opt.ID,
+						ErrorSignal: opt.ErrorSignal,
+						LabelHidden: opt.LabelHidden,
+						HintContent: opt.HintContent,
+						InputAttrs:  opt.InputAttrs,
 						Checked:  opt.Value == props.Selected,
 						Disabled: opt.Disabled,
 						Variant:  radioGroupVariant(props),

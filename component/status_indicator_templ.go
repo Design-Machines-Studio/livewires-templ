@@ -12,16 +12,14 @@ import lw "github.com/Design-Machines-Studio/livewires-templ"
 
 // StatusIndicatorProps holds configuration for a status indicator component.
 type StatusIndicatorProps struct {
-	Label   string           // Text label; if empty, renders as dot-only (use Attrs for aria-label)
+	Label   string           // Text label; children can supply the label when empty
 	Variant string           // Semantic: "success", "warning", "error"; Color: "green", "yellow", "orange", "red", "blue"
 	Size    string           // "small", "large"
 	Class   string           // Additional CSS classes from consumer
 	Attrs   templ.Attributes // Catch-all: data-*, aria-*, etc.
 }
 
-// StatusIndicatorComponent renders a status indicator with full Props control.
-// When Label is empty, the dot is decorative and gets aria-hidden="true".
-func StatusIndicatorComponent(props StatusIndicatorProps) templ.Component {
+func statusIndicator(props StatusIndicatorProps, content templ.Component) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -64,7 +62,7 @@ func StatusIndicatorComponent(props StatusIndicatorProps) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if props.Label == "" {
+		if props.Label == "" && content == nil {
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " aria-hidden=\"true\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -82,9 +80,14 @@ func StatusIndicatorComponent(props StatusIndicatorProps) templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(props.Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/status_indicator.templ`, Line: 25, Col: 16}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/status_indicator.templ`, Line: 23, Col: 16}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if content != nil {
+			templ_7745c5c3_Err = content.Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

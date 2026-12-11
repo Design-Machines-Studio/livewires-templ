@@ -15,6 +15,11 @@ type FileUploadProps struct {
 	Class      string           // Additional CSS classes from consumer
 	Attrs      templ.Attributes // Wrapper attributes spread onto the outer <label> (data-*, class hooks). Never populate from untrusted input.
 	InputAttrs templ.Attributes // Developer-controlled attributes for the nested <input> (aria-label, Datastar data-* directives). Rendered after component-generated attributes; on a name collision the component's attribute wins (HTML first-occurrence). Never populate from untrusted input.
+	ID string                   // Optional input ID; enhanced controls fall back to Name
+	Error string                // Optional server-rendered validation message
+	ErrorSignal string          // Developer-controlled Datastar signal name
+	LabelHidden bool            // Visually hide the button label
+	HintContent templ.Component // Rich hint outside the wrapping label
 }
 
 // fileUploadInputAttrs builds conditional attributes for the file input.
@@ -50,11 +55,29 @@ func fileUploadText(props FileUploadProps) string {
 
 // FileUpload renders a styled file upload input with button and status text.
 templ FileUpload(props FileUploadProps) {
+	{{ id := controlID(lw.DefaultStr(props.ID, props.Name)) }}
+	{{ enhanced := props.ID != "" || props.LabelHidden || props.HintContent != nil || props.Error != "" || props.ErrorSignal != "" }}
 	<label class={ fileUploadClass(props) } { props.Attrs... }>
-		<input type="file" name={ props.Name } { fileUploadInputAttrs(props)... } { props.InputAttrs... }/>
-		<span class="file-upload-button">{ fileUploadButtonText(props) }</span>
+		<input
+			type="file" name={ props.Name }
+			if enhanced {
+				id={ id }
+				aria-labelledby={ labelSpanID(id) }
+				{ fieldFeedbackAttrs(id, "", props.HintContent, props.Error, props.ErrorSignal)... }
+			}
+			{ fileUploadInputAttrs(props)... }
+			{ props.InputAttrs... }
+		/>
+		<span
+			class={ lw.ClassNames("file-upload-button", lw.If(props.LabelHidden, "visually-hidden")) }
+			if enhanced {
+				id={ labelSpanID(id) }
+			}
+		>{ fileUploadButtonText(props) }</span>
 		<span class="file-upload-text">{ fileUploadText(props) }</span>
 	</label>
+	@controlHint(hintSpanID(id), "", props.HintContent)
+	@controlError(id + "-error", props.Error, props.ErrorSignal)
 }
 
 // FileUploadSimple is a convenience wrapper for a basic file upload.

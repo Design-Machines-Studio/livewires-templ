@@ -1,0 +1,48 @@
+package component
+
+// DisclosureProps configures a native disclosure and its summary.
+type DisclosureProps struct {
+	ID            string
+	Summary       string
+	SummaryHidden bool // Visually hide the summary text while keeping the control available
+	SummaryClass  string
+	SummaryAttrs  templ.Attributes
+	Open          bool
+	Class         string
+	Attrs         templ.Attributes
+}
+
+// DisclosureComponent renders a native details element with a keyboard-operable summary.
+templ DisclosureComponent(props DisclosureProps) {
+	<details
+		if props.ID != "" {
+			id={ props.ID }
+		}
+		if props.Class != "" {
+			class={ props.Class }
+		}
+		open?={ props.Open }
+		{ props.Attrs... }
+	>
+		<summary
+			if props.SummaryClass != "" {
+				class={ props.SummaryClass }
+			}
+			{ props.SummaryAttrs... }
+		>
+			if props.SummaryHidden {
+				<span class="visually-hidden">{ props.Summary }</span>
+			} else {
+				{ props.Summary }
+			}
+		</summary>
+		{ children... }
+	</details>
+}
+
+// Disclosure uses the supplied summary as the control label.
+templ Disclosure(summary string) {
+	@DisclosureComponent(DisclosureProps{Summary: summary}) {
+		{ children... }
+	}
+}

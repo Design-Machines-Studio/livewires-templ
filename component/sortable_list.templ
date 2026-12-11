@@ -64,7 +64,9 @@ type SortableItemProps struct {
 templ SortableItemComponent(props SortableItemProps) {
 	if props.AsRow {
 		<tr
-			data-sortable-item data-item-id={ props.ItemID } data-item-label={ props.Label }
+			data-sortable-item
+			data-item-id={ props.ItemID }
+			data-item-label={ props.Label }
 			if props.Class != "" {
 				class={ lw.ClassNames(props.Class) }
 			}
@@ -74,7 +76,9 @@ templ SortableItemComponent(props SortableItemProps) {
 		</tr>
 	} else {
 		<li
-			data-sortable-item data-item-id={ props.ItemID } data-item-label={ props.Label }
+			data-sortable-item
+			data-item-id={ props.ItemID }
+			data-item-label={ props.Label }
 			if props.Class != "" {
 				class={ lw.ClassNames(props.Class) }
 			}
@@ -97,17 +101,28 @@ type SortableHandleProps struct {
 	Label string           // Item label, used in "Move <label>"
 	Class string           // Additional button classes
 	Attrs templ.Attributes // Button attributes, after owned attributes
+	Icon  templ.Component  // Optional decorative handle icon
 }
 
 // SortableHandleComponent renders the reference staging handle and glyph.
 templ SortableHandleComponent(props SortableHandleProps) {
 	<button
-		type="button" data-sortable-handle aria-label={ "Move " + props.Label } title="Drag or press Space to stage"
+		type="button"
+		data-sortable-handle
+		aria-label={ "Move " + props.Label }
+		title="Drag or press Space to stage"
 		if props.Class != "" {
 			class={ lw.ClassNames(props.Class) }
 		}
 		{ props.Attrs... }
-	>⠿</button>
+	>
+		if props.Icon != nil {
+			<span aria-hidden="true">@props.Icon
+</span>
+		} else {
+			⠿
+		}
+	</button>
 }
 
 // SortableHandle renders the reference handle for an item label.
@@ -130,24 +145,40 @@ type SortableMoveProps struct {
 	Metadata  templ.Component  // Developer-owned hidden CSRF/revision fields, after itemId/before
 	FormAttrs templ.Attributes // Form only, after action/method; ignored in client mode
 	Class     string           // Button classes in both modes (never form classes)
-	Attrs     templ.Attributes // Button only, after owned attributes in both modes
+	Attrs     templ.Attributes // Button only, after owned attributes in every mode
+	Icon      templ.Component  // Optional decorative move icon
+	FormID    string           // Submit an existing form when Action is empty
+	Name      string           // Optional submitter name
+	Value     string           // Submitter value, including the empty string
 }
 
 templ sortableMoveButton(props SortableMoveProps) {
 	<button
-		if props.Action != "" {
+		if props.Action != "" || props.FormID != "" {
 			type="submit"
-		} else {
+		}
+		if props.Action == "" && props.FormID == "" {
 			type="button"
 		}
-		data-sortable-move={ props.Direction } aria-label={ "Move " + props.Label + " " + props.Direction }
+		if props.Action == "" && props.FormID != "" {
+			form={ props.FormID }
+		}
+		if props.Name != "" {
+			name={ props.Name }
+			value={ props.Value }
+		}
+		data-sortable-move={ props.Direction }
+		aria-label={ "Move " + props.Label + " " + props.Direction }
 		disabled?={ props.Disabled }
 		if props.Class != "" {
 			class={ lw.ClassNames(props.Class) }
 		}
 		{ props.Attrs... }
 	>
-		if props.Direction == "up" {
+		if props.Icon != nil {
+			<span aria-hidden="true">@props.Icon
+</span>
+		} else if props.Direction == "up" {
 			↑
 		} else {
 			↓

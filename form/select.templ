@@ -4,6 +4,8 @@ import lw "github.com/Design-Machines-Studio/livewires-templ"
 
 // SelectProps holds configuration for a select dropdown component.
 type SelectProps struct {
+	OptionGroups []SelectOptionGroup // Groups render after ungrouped options
+	Inline bool                     // Lay out the label and select side by side when space permits
 	Label       string           // Field label
 	Name        string           // Field name (also used as ID)
 	Placeholder string           // Placeholder text for empty option
@@ -13,6 +15,17 @@ type SelectProps struct {
 	Required    bool             // Whether field is required
 	Class       string           // Additional CSS classes on the wrapper
 	Attrs       templ.Attributes // Catch-all for the select: data-*, aria-*, etc.
+	ID string                   // Control ID; falls back to the field name
+	ErrorSignal string          // Developer-controlled Datastar signal name, with optional leading $
+	LabelHidden bool            // Visually hide the label while preserving the accessible name
+	HintContent templ.Component // Rich hint, in place of Hint
+}
+
+// SelectOptionGroup groups options under a label in the native picker.
+type SelectOptionGroup struct {
+	Label string
+	Options []SelectOption
+	Disabled bool
 }
 
 // selectOptions renders the option elements for a select.
@@ -20,48 +33,41 @@ templ selectOptions(props SelectProps) {
 	if props.Placeholder != "" {
 		<option value="">{ props.Placeholder }</option>
 	}
-	for _, opt := range props.Options {
+	@selectOptionList(props.Options)
+	for _, group := range props.OptionGroups {
+		<optgroup label={ group.Label } disabled?={ group.Disabled }>
+			@selectOptionList(group.Options)
+		</optgroup>
+	}
+}
+
+templ selectOptionList(options []SelectOption) {
+	for _, opt := range options {
 		<option value={ opt.Value } selected?={ opt.Selected }>{ opt.Label }</option>
 	}
 }
 
 // Select renders a complete select dropdown with label and optional hint.
 templ Select(props SelectProps) {
-	<div class={ lw.ClassNames("field stack stack-compact", props.Class) }>
-		if props.Error != "" {
-			<label for={ controlID(props.Name) } class="error">{ props.Label }@RequiredIndicator(props.Required)</label>
-			<select
-				id={ controlID(props.Name) }
-				name={ props.Name }
+	{{ id := controlID(lw.DefaultStr(props.ID, props.Name)) }}
+	<div class={ lw.ClassNames("field", lw.If(props.Inline, "flex flex-wrap items-center gap-025"), lw.If(!props.Inline, "stack stack-compact"), props.Class) }>
+		@controlLabel(id, props.Label, props.LabelHidden, props.Error != "", props.Required)
+		<select
+			id={ id }
+			name={ props.Name }
+			if props.Error != "" {
 				class="error"
-				required?={ props.Required }
-				if props.Required {
-					aria-required="true"
-				}
-				aria-invalid="true"
-				{ describedByAttrs(props.Name, props.Hint, props.Error)... }
-				{ props.Attrs... }
-			>
-				@selectOptions(props)
-			</select>
-			<p id={ errorID(props.Name) } class="error" role="alert">{ props.Error }</p>
-		} else {
-			<label for={ controlID(props.Name) }>{ props.Label }@RequiredIndicator(props.Required)</label>
-			<select
-				id={ controlID(props.Name) }
-				name={ props.Name }
-				required?={ props.Required }
-				if props.Required {
-					aria-required="true"
-				}
-				{ describedByAttrs(props.Name, props.Hint, props.Error)... }
-				{ props.Attrs... }
-			>
-				@selectOptions(props)
-			</select>
-		}
-		if props.Hint != "" {
-			<p id={ hintID(props.Name) } class="hint">{ props.Hint }</p>
-		}
+			}
+			required?={ props.Required }
+			if props.Required {
+				aria-required="true"
+			}
+			{ fieldFeedbackAttrs(id, props.Hint, props.HintContent, props.Error, props.ErrorSignal)... }
+			{ props.Attrs... }
+		>
+			@selectOptions(props)
+		</select>
+		@controlError(id + "-error", props.Error, props.ErrorSignal)
+		@controlHint(id + "-hint", props.Hint, props.HintContent)
 	</div>
 }

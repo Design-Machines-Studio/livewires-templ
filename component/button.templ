@@ -11,6 +11,10 @@ type ButtonProps struct {
 	Disabled  bool             // Whether button is disabled
 	Class     string           // Additional CSS classes from consumer
 	Attrs     templ.Attributes // Catch-all: data-on-click, data-signals, aria-*, etc.
+	Href      string           // Use a link for navigation
+	Size      string           // "small" or "large"
+	Icon      templ.Component  // Decorative leading icon, replaced by the Busy indicator
+	IconEnd   templ.Component  // Decorative trailing icon
 }
 
 // buttonType returns the button type, defaulting to "button".
@@ -23,20 +27,55 @@ func buttonType(t string) string {
 
 // ButtonComponent renders a button with full Props control and children slot.
 templ ButtonComponent(props ButtonProps) {
-	<button
-		type={ buttonType(props.Type) }
-		class={ lw.ClassNames("button", lw.VariantClass("button", props.Variant), props.Class) }
-		disabled?={ props.Disabled }
-		if props.Busy {
-			aria-busy="true"
-		}
-		{ props.Attrs... }
-	>
-		if props.Busy {
-			@LoaderIconComponent(buttonLoaderIcon(props.Indicator))
-		}
-		{ children... }
-	</button>
+	{{ class := lw.ClassNames("button", lw.VariantClass("button", props.Variant), lw.VariantClass("button", props.Size), lw.If(props.Disabled && props.Href != "", "button--disabled"), props.Class) }}
+	if props.Href != "" {
+		<a
+			if props.Disabled {
+				role="link"
+				aria-disabled="true"
+			}
+			if !props.Disabled {
+				href={ templ.URL(props.Href) }
+			}
+			class={ class }
+			if props.Busy {
+				aria-busy="true"
+			}
+			{ props.Attrs... }
+		>
+			@buttonContent(props) {
+				{ children... }
+			}
+		</a>
+	} else {
+		<button
+			type={ buttonType(props.Type) }
+			class={ class }
+			disabled?={ props.Disabled }
+			if props.Busy {
+				aria-busy="true"
+			}
+			{ props.Attrs... }
+		>
+			@buttonContent(props) {
+				{ children... }
+			}
+		</button>
+	}
+}
+
+templ buttonContent(props ButtonProps) {
+	if props.Busy {
+		@LoaderIconComponent(buttonLoaderIcon(props.Indicator))
+	} else if props.Icon != nil {
+		<span aria-hidden="true">@props.Icon
+</span>{ " " }
+	}
+	{ children... }
+	if props.IconEnd != nil {
+		{ " " }<span aria-hidden="true">@props.IconEnd
+</span>
+	}
 }
 
 // Button renders a button element (convenience wrapper).

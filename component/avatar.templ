@@ -1,6 +1,10 @@
 package component
 
-import lw "github.com/Design-Machines-Studio/livewires-templ"
+import (
+	"strconv"
+
+	lw "github.com/Design-Machines-Studio/livewires-templ"
+)
 
 // AvatarProps holds configuration for an avatar component.
 type AvatarProps struct {
@@ -12,6 +16,12 @@ type AvatarProps struct {
 	ShowName    bool             // Whether to display the name text alongside the avatar
 	Class       string           // Additional CSS classes from consumer
 	Attrs       templ.Attributes // Catch-all: data-*, aria-*, etc.
+	Srcset      string           // Caller-supplied responsive image candidates
+	Sizes       string           // Image size hints for Srcset
+	Width       int              // Intrinsic width when positive
+	Height      int              // Intrinsic height when positive
+	Loading     string           // Optional "lazy" or "eager"
+	Decorative  bool             // Suppress accessible naming for the avatar itself
 }
 
 // avatarSquareClass returns the square modifier class when enabled.
@@ -53,14 +63,35 @@ func avatarAlt(name string, showName bool) string {
 templ avatarSpan(props AvatarProps) {
 	<span
 		class={ lw.ClassNames("avatar", lw.VariantClass("avatar", props.Size), avatarSquareClass(props.Square), lw.AspectRatioClass(props.AspectRatio), avatarAspectClasses(props.AspectRatio), props.Class) }
-		if props.Src == "" {
+		if props.Decorative && props.Src == "" {
+			aria-hidden="true"
+		}
+		if !props.Decorative && props.Src == "" {
 			role="img"
 			aria-label={ props.Name }
 		}
 		{ props.Attrs... }
 	>
 		if props.Src != "" {
-			<img src={ templ.SafeURL(props.Src) } alt={ avatarAlt(props.Name, props.ShowName) }>
+			<img
+				src={ templ.SafeURL(props.Src) }
+				alt={ avatarAlt(props.Name, props.ShowName || props.Decorative) }
+				if props.Srcset != "" {
+					srcset={ props.Srcset }
+				}
+				if props.Sizes != "" {
+					sizes={ props.Sizes }
+				}
+				if props.Width > 0 {
+					width={ strconv.Itoa(props.Width) }
+				}
+				if props.Height > 0 {
+					height={ strconv.Itoa(props.Height) }
+				}
+				if props.Loading != "" {
+					loading={ props.Loading }
+				}
+			/>
 		} else {
 			<span class="initials" aria-hidden="true">{ avatarInitials(props.Name, props.Size) }</span>
 		}

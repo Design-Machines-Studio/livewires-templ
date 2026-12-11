@@ -14,6 +14,10 @@ type FieldProps struct {
 	Required    bool             // Whether field is required
 	Class       string           // Additional CSS classes on the wrapper
 	Attrs       templ.Attributes // Catch-all for the input: data-*, aria-*, etc.
+	ID string                   // Control ID; falls back to the field name
+	ErrorSignal string          // Developer-controlled Datastar signal name, with optional leading $
+	LabelHidden bool            // Visually hide the label while preserving the accessible name
+	HintContent templ.Component // Rich hint, in place of Hint
 }
 
 // fieldType returns the input type, defaulting to "text".
@@ -26,44 +30,27 @@ func fieldType(t string) string {
 
 // Field renders a complete form field with label, input, and optional hint.
 templ Field(props FieldProps) {
+	{{ id := controlID(lw.DefaultStr(props.ID, props.Name)) }}
 	<div class={ lw.ClassNames("field stack stack-compact", props.Class) }>
-		if props.Error != "" {
-			<label for={ controlID(props.Name) } class="error">{ props.Label }@RequiredIndicator(props.Required)</label>
-			<input
-				type={ fieldType(props.Type) }
-				id={ controlID(props.Name) }
-				name={ props.Name }
-				value={ props.Value }
-				placeholder={ props.Placeholder }
+		@controlLabel(id, props.Label, props.LabelHidden, props.Error != "", props.Required)
+		<input
+			type={ fieldType(props.Type) }
+			id={ id }
+			name={ props.Name }
+			value={ props.Value }
+			placeholder={ props.Placeholder }
+			if props.Error != "" {
 				class="error"
-				required?={ props.Required }
-				if props.Required {
-					aria-required="true"
-				}
-				aria-invalid="true"
-				{ describedByAttrs(props.Name, props.Hint, props.Error)... }
-				{ props.Attrs... }
-			/>
-			<p id={ errorID(props.Name) } class="error" role="alert">{ props.Error }</p>
-		} else {
-			<label for={ controlID(props.Name) }>{ props.Label }@RequiredIndicator(props.Required)</label>
-			<input
-				type={ fieldType(props.Type) }
-				id={ controlID(props.Name) }
-				name={ props.Name }
-				value={ props.Value }
-				placeholder={ props.Placeholder }
-				required?={ props.Required }
-				if props.Required {
-					aria-required="true"
-				}
-				{ describedByAttrs(props.Name, props.Hint, props.Error)... }
-				{ props.Attrs... }
-			/>
-		}
-		if props.Hint != "" {
-			<p id={ hintID(props.Name) } class="hint">{ props.Hint }</p>
-		}
+			}
+			required?={ props.Required }
+			if props.Required {
+				aria-required="true"
+			}
+			{ fieldFeedbackAttrs(id, props.Hint, props.HintContent, props.Error, props.ErrorSignal)... }
+			{ props.Attrs... }
+		/>
+		@controlError(id + "-error", props.Error, props.ErrorSignal)
+		@controlHint(id + "-hint", props.Hint, props.HintContent)
 	</div>
 }
 

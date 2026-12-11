@@ -4,23 +4,65 @@ import lw "github.com/Design-Machines-Studio/livewires-templ"
 
 // DialogProps holds configuration for a dialog component.
 type DialogProps struct {
-	Title        string           // Dialog title
-	HeadingLevel string           // Heading tag: "h2", "h3", etc. (default: "h2")
-	Class        string           // Additional CSS classes from consumer
-	Attrs        templ.Attributes // Catch-all: data-*, aria-*, etc.
+	Title            string           // Dialog title
+	HeadingLevel     string           // Heading tag: "h2", "h3", etc. (default: "h2")
+	Class            string           // Additional CSS classes from consumer
+	Attrs            templ.Attributes // Catch-all: data-*, aria-*, etc.
+	ID               string
+	TitleID          string          // Applied to the heading and referenced by the dialog
+	DescriptionID    string          // ID of the description rendered by the caller
+	CloseIcon        templ.Component // Decorative icon in place of the multiplication sign
+	FormlessClose    bool            // Use dialog-close as an application-owned button
+	NonModalFallback bool            // Set aria-modal=false for callers opening with show()
+	NativeClose      bool            // Opt in to a native method="dialog" close with no ID
 }
 
 // DialogComponent renders a native dialog element with full Props control.
 templ DialogComponent(props DialogProps) {
-	<dialog class={ lw.ClassNames("dialog imposter-contain", props.Class) } { props.Attrs... }>
+	<dialog
+		class={ lw.ClassNames("dialog imposter-contain", props.Class) }
+		if props.ID != "" {
+			id={ props.ID }
+		}
+		if props.TitleID != "" {
+			aria-labelledby={ props.TitleID }
+		}
+		if props.DescriptionID != "" {
+			aria-describedby={ props.DescriptionID }
+		}
+		if props.NonModalFallback {
+			aria-modal="false"
+		}
+		if !props.NonModalFallback && (props.ID != "" || props.TitleID != "" || props.DescriptionID != "") {
+			aria-modal="true"
+		}
+		{ props.Attrs... }
+	>
 		<div class="box stack">
 			<header class="cluster cluster-between cluster-nowrap">
-				@heading(props.HeadingLevel, props.Title, "")
-				<button class="dialog-close" type="button" aria-label="Close">&times;</button>
+				@identifiedHeading(props.HeadingLevel, props.Title, "", props.TitleID)
+				if !props.FormlessClose && (props.NativeClose || props.ID != "") {
+					<form method="dialog">
+						@dialogCloseButton(props.CloseIcon, "submit")
+					</form>
+				} else {
+					@dialogCloseButton(props.CloseIcon, "button")
+				}
 			</header>
 			{ children... }
 		</div>
 	</dialog>
+}
+
+templ dialogCloseButton(icon templ.Component, buttonType string) {
+	<button class="dialog-close" type={ buttonType } aria-label="Close">
+		if icon != nil {
+			<span aria-hidden="true">@icon
+</span>
+		} else {
+			&times;
+		}
+	</button>
 }
 
 // Dialog renders a dialog (convenience wrapper).

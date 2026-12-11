@@ -1,0 +1,60 @@
+package component
+
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
+// AlertProps configures a message surface. Set Role or Live for announcements.
+type AlertProps struct {
+	Variant string // "success", "warning", "error", "danger", "info", or a bare scheme name
+	Title   string
+	Message string
+	Compact bool
+	Rounded bool
+	Role    string
+	Live    string
+	ID      string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+func alertScheme(variant string) string {
+	switch variant {
+	case "error":
+		return "danger"
+	case "info":
+		return "subtle"
+	default:
+		return variant
+	}
+}
+
+// AlertComponent renders optional text and caller-supplied content.
+templ AlertComponent(props AlertProps) {
+	<div
+		class={ lw.ClassNames("box", lw.If(props.Compact, "box-tight"), lw.SchemeClass(alertScheme(props.Variant)), lw.If(props.Rounded, "rounded"), props.Class) }
+		if props.ID != "" {
+			id={ props.ID }
+		}
+		if props.Role != "" {
+			role={ props.Role }
+		}
+		if props.Live != "" {
+			aria-live={ props.Live }
+		}
+		{ props.Attrs... }
+	>
+		if props.Title != "" {
+			<p><strong>{ props.Title }</strong></p>
+		}
+		if props.Message != "" {
+			<p>{ props.Message }</p>
+		}
+		{ children... }
+	</div>
+}
+
+// Alert renders a message in the requested scheme.
+templ Alert(variant, message string) {
+	@AlertComponent(AlertProps{Variant: variant, Message: message}) {
+		{ children... }
+	}
+}

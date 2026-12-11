@@ -18,6 +18,10 @@ type TextareaProps struct {
 	Required    bool             // Whether field is required
 	Class       string           // Additional CSS classes on the wrapper
 	Attrs       templ.Attributes // Catch-all for the textarea: data-*, aria-*, etc.
+	ID string                   // Control ID; falls back to the field name
+	ErrorSignal string          // Developer-controlled Datastar signal name, with optional leading $
+	LabelHidden bool            // Visually hide the label while preserving the accessible name
+	HintContent templ.Component // Rich hint, in place of Hint
 }
 
 // getRows returns the number of rows, defaulting to 4.
@@ -30,44 +34,25 @@ func getRows(r int) string {
 
 // Textarea renders a complete textarea field with label and optional hint.
 templ Textarea(props TextareaProps) {
+	{{ id := controlID(lw.DefaultStr(props.ID, props.Name)) }}
 	<div class={ lw.ClassNames("field stack stack-compact", props.Class) }>
-		if props.Error != "" {
-			<label for={ controlID(props.Name) } class="error">{ props.Label }@RequiredIndicator(props.Required)</label>
-			if props.Hint != "" {
-				<p id={ hintID(props.Name) } class="hint">{ props.Hint }</p>
-			}
-			<textarea
-				id={ controlID(props.Name) }
-				name={ props.Name }
-				rows={ getRows(props.Rows) }
-				placeholder={ props.Placeholder }
+		@controlLabel(id, props.Label, props.LabelHidden, props.Error != "", props.Required)
+		@controlHint(id + "-hint", props.Hint, props.HintContent)
+		<textarea
+			id={ id }
+			name={ props.Name }
+			rows={ getRows(props.Rows) }
+			placeholder={ props.Placeholder }
+			if props.Error != "" {
 				class="error"
-				required?={ props.Required }
-				if props.Required {
-					aria-required="true"
-				}
-				aria-invalid="true"
-				{ describedByAttrs(props.Name, props.Hint, props.Error)... }
-				{ props.Attrs... }
-			>{ props.Value }</textarea>
-			<p id={ errorID(props.Name) } class="error" role="alert">{ props.Error }</p>
-		} else {
-			<label for={ controlID(props.Name) }>{ props.Label }@RequiredIndicator(props.Required)</label>
-			if props.Hint != "" {
-				<p id={ hintID(props.Name) } class="hint">{ props.Hint }</p>
 			}
-			<textarea
-				id={ controlID(props.Name) }
-				name={ props.Name }
-				rows={ getRows(props.Rows) }
-				placeholder={ props.Placeholder }
-				required?={ props.Required }
-				if props.Required {
-					aria-required="true"
-				}
-				{ describedByAttrs(props.Name, props.Hint, props.Error)... }
-				{ props.Attrs... }
-			>{ props.Value }</textarea>
-		}
+			required?={ props.Required }
+			if props.Required {
+				aria-required="true"
+			}
+			{ fieldFeedbackAttrs(id, props.Hint, props.HintContent, props.Error, props.ErrorSignal)... }
+			{ props.Attrs... }
+		>{ props.Value }</textarea>
+		@controlError(id + "-error", props.Error, props.ErrorSignal)
 	</div>
 }

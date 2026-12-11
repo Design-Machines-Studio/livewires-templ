@@ -1,0 +1,63 @@
+package form
+
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
+func errorSignalExpression(signal string) string {
+	if signal != "" && signal[0] != '$' {
+		return "$" + signal
+	}
+	return signal
+}
+
+templ controlLabel(id, label string, hidden, invalid, required bool) {
+	<label
+		for={ id }
+		if invalid || hidden {
+			class={ lw.ClassNames(lw.If(invalid, "error"), lw.If(hidden, "visually-hidden")) }
+		}
+	>{ label }@RequiredIndicator(required)</label>
+}
+
+templ controlHint(id, text string, content templ.Component) {
+	if content != nil {
+		<div id={ id } class="hint">@content</div>
+	} else if text != "" {
+		<p id={ id } class="hint">{ text }</p>
+	}
+}
+
+templ controlError(id, message, signal string) {
+	if signal != "" {
+		{{ expression := errorSignalExpression(signal) }}
+		<p id={ id } class="error" role="alert" hidden?={ message == "" } data-attr:hidden={ "!" + expression } data-text={ expression + " || ''" }>{ message }</p>
+	} else if message != "" {
+		<p id={ id } class="error" role="alert">{ message }</p>
+	}
+}
+
+func controlFeedbackAttrs(describedBy templ.Attributes, message, signal string, styleError bool) templ.Attributes {
+	if message == "" && signal == "" {
+		return describedBy
+	}
+	if describedBy == nil {
+		describedBy = templ.Attributes{}
+	}
+	if message != "" {
+		describedBy["aria-invalid"] = "true"
+	}
+	if signal != "" {
+		expression := errorSignalExpression(signal)
+		describedBy["data-attr:aria-invalid"] = expression + " ? 'true' : null"
+		if styleError {
+			describedBy["data-class:error"] = "!!" + expression
+		}
+	}
+	return describedBy
+}
+
+func fieldFeedbackAttrs(id, hint string, content templ.Component, message, signal string) templ.Attributes {
+	return controlFeedbackAttrs(
+		describedByControlAttrs(id, lw.DefaultStr(hint, lw.If(content != nil, "hint")), lw.DefaultStr(message, signal)),
+		message, signal, true,
+	)
+}

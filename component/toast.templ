@@ -4,16 +4,18 @@ import lw "github.com/Design-Machines-Studio/livewires-templ"
 
 // ToastProps holds configuration for a toast component.
 type ToastProps struct {
-	Message     string           // Toast message text
-	Variant     string           // CSS modifier: "success", "error", "warning", "info"
-	Dismissible bool             // Whether to show a close button
-	ID          string           // Stable occurrence ID, required for managed region behavior
-	Kind        string           // Optional semantic kind; defaults to Variant
-	Duration    *int             // Optional positive duration in milliseconds; nil is sticky
-	DismissLabel string          // Accessible button name; defaults to "Dismiss notification"
-	Managed     bool             // Omit standalone live role when a ToastRegion owns announcements
-	Class       string           // Additional CSS classes from consumer
-	Attrs       templ.Attributes // Catch-all: data-*, aria-*, etc.
+	Message      string           // Toast message text
+	Variant      string           // CSS modifier: "success", "error", "warning", "info"
+	Dismissible  bool             // Whether to show a close button
+	ID           string           // Stable occurrence ID, required for managed region behavior
+	Kind         string           // Optional semantic kind; defaults to Variant
+	Duration     *int             // Optional positive duration in milliseconds; nil is sticky
+	DismissLabel string           // Accessible button name; defaults to "Dismiss notification"
+	Managed      bool             // Omit standalone live role when a ToastRegion owns announcements
+	Class        string           // Additional CSS classes from consumer
+	Attrs        templ.Attributes // Catch-all: data-*, aria-*, etc.
+	MessageAttrs templ.Attributes // Attributes for the message paragraph
+	Silent       bool             // Omit standalone announcements
 }
 
 // ToastComponent renders a toast notification with full Props control.
@@ -21,7 +23,7 @@ type ToastProps struct {
 templ ToastComponent(props ToastProps) {
 	<div
 		class={ lw.ClassNames("toast", lw.VariantClass("toast", props.Variant), props.Class) }
-		if !props.Managed {
+		if !props.Managed && !props.Silent {
 			role={ toastRole(props.Variant) }
 		}
 		if props.ID != "" {
@@ -33,7 +35,7 @@ templ ToastComponent(props ToastProps) {
 		}
 		{ props.Attrs... }
 	>
-		<p class="content" data-toast-message>{ props.Message }</p>
+		<p class="content" data-toast-message { props.MessageAttrs... }>{ props.Message }</p>
 		{ children... }
 		if props.Dismissible {
 			<button class="close" data-toast-dismiss type="button" aria-label={ toastDismissLabel(props.DismissLabel) }>&times;</button>

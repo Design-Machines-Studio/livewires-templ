@@ -512,3 +512,8 @@ Tap, click, Enter and Space activate the native popover, including without
 JavaScript. Assembly adds viewport placement and, with standard motion, delayed
 hover and keyboard focus using
 the [Live Wires v2.31.0 tooltip contract](https://github.com/Design-Machines-Studio/livewires/blob/v2.31.0/docs/tooltips.md).
+
+### Reusable UI and form feedback
+
+See [reusable UI components](docs/reusable-ui.md) for dialogs, cursor pagination,
+tables, new message and detail surfaces, and enhanced form feedback.

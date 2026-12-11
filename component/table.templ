@@ -4,18 +4,47 @@ import lw "github.com/Design-Machines-Studio/livewires-templ"
 
 // TableProps holds configuration for a table component.
 type TableProps struct {
-	Variant string           // "bordered", "striped", "lined"
-	Class   string           // Additional CSS classes from consumer
-	Attrs   templ.Attributes // Catch-all: data-*, aria-*, etc.
+	Variant       string           // "bordered", "striped", "lined"
+	Class         string           // Additional CSS classes from consumer
+	Attrs         templ.Attributes // Catch-all: data-*, aria-*, etc.
+	Caption       string
+	CaptionHidden bool // Visually hide the caption without removing it from accessibility APIs
+	Hover         bool // Highlight hovered body rows
+	Fixed         bool // Use fixed table layout
+	ScrollWrapper bool // Preserve the table layout and allow horizontal scrolling
 }
 
 // Table renders a table element with optional variant styling.
 // Content (thead, tbody, tr, th, td) is passed as children.
 templ Table(props TableProps) {
+	if props.ScrollWrapper {
+		<div class="overflow-auto" tabindex="0" role="region" aria-label={ lw.DefaultStr(props.Caption, "Scrollable table") }>
+			@tableElement(props) {
+				{ children... }
+			}
+		</div>
+	} else {
+		@tableElement(props) {
+			{ children... }
+		}
+	}
+}
+
+templ tableElement(props TableProps) {
 	<table
-		class={ lw.ClassNames("table", lw.VariantClass("table", props.Variant), props.Class) }
+		class={ lw.ClassNames("table", lw.VariantClass("table", props.Variant), lw.If(props.Hover, "table--hover"), lw.If(props.Fixed, "table--fixed"), props.Class) }
+		if props.ScrollWrapper {
+			data-horizontal-scroll
+		}
 		{ props.Attrs... }
 	>
+		if props.Caption != "" {
+			<caption
+				if props.CaptionHidden {
+					class="visually-hidden"
+				}
+			>{ props.Caption }</caption>
+		}
 		{ children... }
 	</table>
 }

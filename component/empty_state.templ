@@ -4,20 +4,30 @@ import lw "github.com/Design-Machines-Studio/livewires-templ"
 
 // EmptyStateProps holds configuration for an empty state component.
 type EmptyStateProps struct {
-	Message     string           // Primary message (e.g., "No proposals yet")
-	Detail      string           // Optional secondary text
-	ActionHref  string           // Optional CTA link URL
-	ActionLabel string           // Optional CTA link text
-	Size        string           // Text size: "sm", "base", "lg", etc. Default: ""
-	Align       string           // Text alignment: "center", "left", "right". Default: "center"
-	Class       string           // Additional CSS classes from consumer
-	Attrs       templ.Attributes // Catch-all: data-*, aria-*, etc.
+	Message      string           // Primary message (e.g., "No proposals yet")
+	Detail       string           // Optional secondary text
+	ActionHref   string           // Optional CTA link URL
+	ActionLabel  string           // Optional CTA link text
+	Size         string           // Text size: "sm", "base", "lg", etc. Default: ""
+	Align        string           // Text alignment: "center", "left", "right". Default: "center"
+	Class        string           // Additional CSS classes from consumer
+	Attrs        templ.Attributes // Catch-all: data-*, aria-*, etc.
+	HeadingLevel int              // 2, 3, or 4; other values render a paragraph
 }
 
 // EmptyStateComponent renders a centered empty state message with full Props control.
 templ EmptyStateComponent(props EmptyStateProps) {
 	<div class={ lw.ClassNames("empty-state", lw.SizeClass(props.Size), lw.AlignClass(lw.DefaultStr(props.Align, "center")), props.Class) } { props.Attrs... }>
-		<p>{ props.Message }</p>
+		switch props.HeadingLevel {
+			case 2:
+				<h2>{ props.Message }</h2>
+			case 3:
+				<h3>{ props.Message }</h3>
+			case 4:
+				<h4>{ props.Message }</h4>
+			default:
+				<p>{ props.Message }</p>
+		}
 		if props.Detail != "" {
 			<p class="detail">{ props.Detail }</p>
 		}

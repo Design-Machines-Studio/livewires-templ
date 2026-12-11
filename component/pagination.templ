@@ -9,18 +9,22 @@ import (
 
 // PaginationProps holds configuration for numbered pagination.
 type PaginationProps struct {
-	CurrentPage int              // Active page (1-based). An out-of-range page above TotalPages can return to the last page.
-	TotalPages  int              // Total pages. Zero allows a return to page 1 from a stale page.
-	BaseURL     string           // Page links preserve this URL's query and replace its page parameter.
-	Class       string           // Additional CSS classes for the nav.
-	Attrs       templ.Attributes // Additional developer-controlled attributes for the nav.
-	Label       string           // Navigation landmark label. Defaults to "Pagination".
+	CurrentPage  int              // Active page (1-based). An out-of-range page above TotalPages can return to the last page.
+	TotalPages   int              // Total pages. Zero allows a return to page 1 from a stale page.
+	BaseURL      string           // Page links preserve this URL's query and replace its page parameter.
+	Class        string           // Additional CSS classes for the nav.
+	Attrs        templ.Attributes // Additional developer-controlled attributes for the nav.
+	Label        string           // Navigation landmark label. Defaults to "Pagination".
 	ListClass    string           // Additional CSS classes for the page list.
 	PreviousIcon templ.Component  // Optional decorative icon before Previous.
 	NextIcon     templ.Component  // Optional decorative icon after Next.
 	// LinkAttrs supplies developer-controlled attributes for each link, including
 	// Previous, Next and the current page. The component owns href, rel and aria-current.
-	LinkAttrs func(page int, href string) templ.Attributes
+	LinkAttrs       func(page int, href string) templ.Attributes
+	PreviousURL     string           // Explicit cursor-mode Previous URL
+	NextURL         string           // Explicit cursor-mode Next URL
+	Status          string           // Optional text between cursor links
+	StaticLinkAttrs templ.Attributes // Shared link attributes; LinkAttrs may override individual keys
 }
 
 func paginationNumbers(current, total int) []int {
@@ -49,11 +53,27 @@ func paginationNumbers(current, total int) []int {
 	return pages
 }
 
-// Pagination renders Previous, Next and numbered links. Ranges above seven
-// pages show both endpoints and up to two pages on each side of the current page.
+// Pagination renders numbered links by default. Providing PreviousURL, NextURL,
+// or Status selects cursor mode. LinkAttrs receives page 0 for cursor links.
+// Numbered ranges above seven pages show both endpoints and up to two
+// pages on each side of the current page.
 templ Pagination(props PaginationProps) {
 	{{ current := max(1, props.CurrentPage) }}
-	if props.TotalPages > 0 || (props.TotalPages == 0 && current > 1) {
+	if props.PreviousURL != "" || props.NextURL != "" || props.Status != "" {
+		<nav class={ lw.ClassNames("pagination", props.Class) } aria-label={ lw.DefaultStr(props.Label, "Pagination") } { props.Attrs... }>
+			<ol class={ props.ListClass }>
+				if props.PreviousURL != "" {
+					@paginationLink(props, 0, props.PreviousURL, "Previous", "prev", false, props.PreviousIcon)
+				}
+				if props.Status != "" {
+					<li>{ props.Status }</li>
+				}
+				if props.NextURL != "" {
+					@paginationLink(props, 0, props.NextURL, "Next", "next", false, props.NextIcon)
+				}
+			</ol>
+		</nav>
+	} else if props.TotalPages > 0 || (props.TotalPages == 0 && current > 1) {
 		{{ window := min(current, props.TotalPages) }}
 		{{ base, err := url.Parse(props.BaseURL) }}
 		if err != nil {
@@ -66,33 +86,48 @@ templ Pagination(props PaginationProps) {
 		<nav class={ lw.ClassNames("pagination", props.Class) } aria-label={ label } { props.Attrs... }>
 			<ol class={ props.ListClass }>
 				if current > 1 {
-					@paginationLink(props, base, max(1, min(current-1, props.TotalPages)), "Previous", "prev", false, props.PreviousIcon)
+					{{ previous := max(1, min(current-1, props.TotalPages)) }}
+					@paginationLink(props, previous, paginationPageURL(base, previous), "Previous", "prev", false, props.PreviousIcon)
 				}
 				for _, page := range paginationNumbers(window, props.TotalPages) {
 					if page == 0 {
 						<li aria-hidden="true">…</li>
 					} else {
-						@paginationLink(props, base, page, strconv.Itoa(page), "", page == current, nil)
+						@paginationLink(props, page, paginationPageURL(base, page), strconv.Itoa(page), "", page == current, nil)
 					}
 				}
 				if current < props.TotalPages {
-					@paginationLink(props, base, current+1, "Next", "next", false, props.NextIcon)
+					@paginationLink(props, current+1, paginationPageURL(base, current+1), "Next", "next", false, props.NextIcon)
 				}
 			</ol>
 		</nav>
 	}
 }
 
-templ paginationLink(props PaginationProps, base *url.URL, page int, label, rel string, current bool, icon templ.Component) {
-	{{ target := *base }}
-	{{ query := target.Query() }}
-	{{ query.Set("page", strconv.Itoa(page)) }}
-	{{ target.RawQuery = query.Encode() }}
-	{{ href := string(templ.URL(target.String())) }}
-	{{ var attrs templ.Attributes }}
-	if props.LinkAttrs != nil {
-		{{ attrs = props.LinkAttrs(page, href) }}
+func paginationPageURL(base *url.URL, page int) string {
+	target := *base
+	query := target.Query()
+	query.Set("page", strconv.Itoa(page))
+	target.RawQuery = query.Encode()
+	return target.String()
+}
+
+func paginationLinkAttrs(props PaginationProps, page int, href string) templ.Attributes {
+	if props.LinkAttrs == nil {
+		return props.StaticLinkAttrs
 	}
+	attrs := make(templ.Attributes)
+	for name, value := range props.StaticLinkAttrs {
+		attrs[name] = value
+	}
+	for name, value := range props.LinkAttrs(page, href) {
+		attrs[name] = value
+	}
+	return attrs
+}
+
+templ paginationLink(props PaginationProps, page int, target, label, rel string, current bool, icon templ.Component) {
+	{{ href := string(templ.URL(target)) }}
 	<li class={ templ.KV("current", current) }>
 		<a
 			href={ href }
@@ -102,14 +137,16 @@ templ paginationLink(props PaginationProps, base *url.URL, page int, label, rel 
 			if current {
 				aria-current="page"
 			}
-			{ attrs... }
+			{ paginationLinkAttrs(props, page, href)... }
 		>
 			if icon != nil && rel == "prev" {
-				<span class="inline-block align-middle" aria-hidden="true">@icon</span>{ " " }
+				<span class="inline-block align-middle" aria-hidden="true">@icon
+</span>{ " " }
 			}
 			{ label }
 			if icon != nil && rel == "next" {
-				{ " " }<span class="inline-block align-middle" aria-hidden="true">@icon</span>
+				{ " " }<span class="inline-block align-middle" aria-hidden="true">@icon
+</span>
 			}
 		</a>
 	</li>

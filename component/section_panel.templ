@@ -1,0 +1,45 @@
+package component
+
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
+// SectionPanelProps configures a section, its heading and its optional description.
+type SectionPanelProps struct {
+	ID           string
+	HeadingID    string
+	Heading      string
+	HeadingLevel string // "h2" by default
+	HeadingClass string
+	Description  string
+	Scheme       string
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// SectionPanelComponent renders a boxed section and its contents.
+templ SectionPanelComponent(props SectionPanelProps) {
+	<section
+		class={ lw.ClassNames("box", lw.SchemeClass(props.Scheme), props.Class) }
+		if props.ID != "" {
+			id={ props.ID }
+		}
+		if props.Heading != "" && props.HeadingID != "" {
+			aria-labelledby={ props.HeadingID }
+		}
+		{ props.Attrs... }
+	>
+		if props.Heading != "" {
+			@identifiedHeading(props.HeadingLevel, props.Heading, props.HeadingClass, props.HeadingID)
+		}
+		if props.Description != "" {
+			<p>{ props.Description }</p>
+		}
+		{ children... }
+	</section>
+}
+
+// SectionPanel renders a panel with a heading and caller-supplied content.
+templ SectionPanel(heading string) {
+	@SectionPanelComponent(SectionPanelProps{Heading: heading}) {
+		{ children... }
+	}
+}

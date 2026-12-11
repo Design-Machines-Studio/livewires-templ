@@ -1,0 +1,63 @@
+package component
+
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
+// KeyValueItem is one term and value, optionally with rich value content.
+type KeyValueItem struct {
+	Term      string
+	Value     string
+	Content   templ.Component // Overrides Value when supplied
+	FullWidth bool            // Span all columns in a grid layout
+}
+
+// KeyValueListProps configures a semantic description list.
+type KeyValueListProps struct {
+	Layout string // "stack" (default), "grid", or "detail-grid" (narrower columns)
+	Class  string
+	Attrs  templ.Attributes
+	Items  []KeyValueItem
+}
+
+func keyValueLayout(layout string) string {
+	switch layout {
+	case "grid":
+		return "grid"
+	case "detail-grid":
+		return "grid grid-narrow"
+	default:
+		return ""
+	}
+}
+
+// KeyValueListComponent groups each term and value in one semantic list item.
+templ KeyValueListComponent(props KeyValueListProps) {
+	{{ layout := keyValueLayout(props.Layout) }}
+	<dl
+		if layout != "" || props.Class != "" {
+			class={ lw.ClassNames(layout, props.Class) }
+		}
+		{ props.Attrs... }
+	>
+		for _, item := range props.Items {
+			<div
+				if item.FullWidth && layout != "" {
+					class="grid-column-span-full"
+				}
+			>
+				<dt>{ item.Term }</dt>
+				<dd>
+					if item.Content != nil {
+						@item.Content
+					} else {
+						{ item.Value }
+					}
+				</dd>
+			</div>
+		}
+	</dl>
+}
+
+// KeyValueList renders a vertical list of terms and values.
+templ KeyValueList(items []KeyValueItem) {
+	@KeyValueListComponent(KeyValueListProps{Items: items})
+}

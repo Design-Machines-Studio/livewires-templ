@@ -1,0 +1,68 @@
+package component
+
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
+// ConfirmationDialogProps configures a destructive confirmation. The caller
+// opens the dialog, provides its action, and supplies any hidden inputs in
+// FormContent. All attribute maps are developer-controlled.
+type ConfirmationDialogProps struct {
+	ID            string
+	Title         string
+	TitleID       string
+	Description   string
+	DescriptionID string
+	CancelLabel   string
+	ConfirmLabel  string
+	Action        string
+	FormContent   templ.Component
+	FormAttrs     templ.Attributes
+	Class         string
+	Attrs         templ.Attributes
+}
+
+// ConfirmationDialogComponent renders separate cancellation and POST forms.
+// Cancel receives initial focus and closes without submitting the action.
+templ ConfirmationDialogComponent(props ConfirmationDialogProps) {
+	{{ titleID := props.TitleID }}
+	{{ descriptionID := props.DescriptionID }}
+	if props.ID != "" {
+		{{ titleID = lw.DefaultStr(titleID, props.ID+"-title") }}
+		{{ descriptionID = lw.DefaultStr(descriptionID, props.ID+"-description") }}
+	}
+	if props.Description == "" {
+		{{ descriptionID = "" }}
+	}
+	@DialogComponent(DialogProps{
+		ID: props.ID, Title: props.Title, TitleID: titleID, DescriptionID: descriptionID,
+		NativeClose: true, Class: props.Class, Attrs: props.Attrs,
+	}) {
+		if props.Description != "" {
+			<p
+				if descriptionID != "" {
+					id={ descriptionID }
+				}
+			>{ props.Description }</p>
+		}
+		{ children... }
+		<footer class="flex justify-end gap-05">
+			<form method="dialog">
+				<button type="submit" class="button button--subtle" autofocus>{ lw.DefaultStr(props.CancelLabel, "Cancel") }</button>
+			</form>
+			if props.Action != "" {
+				<form method="post" action={ templ.URL(props.Action) } { props.FormAttrs... }>
+					if props.FormContent != nil {
+						@props.FormContent
+					}
+					<button type="submit" class="button scheme-danger">{ lw.DefaultStr(props.ConfirmLabel, "Confirm") }</button>
+				</form>
+			}
+		</footer>
+	}
+}
+
+// ConfirmationDialog renders a destructive confirmation for an action.
+templ ConfirmationDialog(id, title, description, action string) {
+	@ConfirmationDialogComponent(ConfirmationDialogProps{ID: id, Title: title, Description: description, Action: action}) {
+		{ children... }
+	}
+}
