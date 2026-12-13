@@ -1,6 +1,7 @@
 package component
 
 import (
+	"io"
 	"math"
 	"net/url"
 	"reflect"
@@ -11,7 +12,37 @@ import (
 
 	"github.com/Design-Machines-Studio/livewires-templ/internal/testutil"
 	"github.com/a-h/templ"
+	"golang.org/x/net/html"
 )
+
+func BenchmarkPaginationFiltered(b *testing.B) {
+	props := PaginationProps{
+		CurrentPage: 25,
+		TotalPages:  50,
+		BaseURL:     "/items?tag=a&tag=b&q=two+words%26more&empty=&sort=updated&page=9&page=10#results",
+	}
+	b.Run("URL", func(b *testing.B) {
+		component := Pagination(props)
+		b.ReportAllocs()
+		for b.Loop() {
+			if err := component.Render(b.Context(), io.Discard); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+	b.Run("CallbackAttrs", func(b *testing.B) {
+		props.LinkAttrs = func(page int, href string) templ.Attributes {
+			return templ.Attributes{"data-page": page, "data-url": href}
+		}
+		component := Pagination(props)
+		b.ReportAllocs()
+		for b.Loop() {
+			if err := component.Render(b.Context(), io.Discard); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+}
 
 func TestPaginationRanges(t *testing.T) {
 	for _, tc := range []struct {
@@ -107,6 +138,11 @@ func TestPaginationLinks(t *testing.T) {
 			filters:  url.Values{"tag": {"a", "b"}, "q": {"two words&more"}, "empty": {""}},
 			fragment: "results",
 		},
+		{
+			base:     "/items?tag=ok&bad=%zz&invalid=one;two#results",
+			filters:  url.Values{"tag": {"ok"}},
+			fragment: "results",
+		},
 	} {
 		t.Run(tc.base, func(t *testing.T) {
 			var callbackPages []int
@@ -163,6 +199,95 @@ func TestPaginationLinks(t *testing.T) {
 				t.Fatalf("rendered %d links, want %d", i, len(wantPages))
 			}
 		})
+	}
+}
+
+func TestPaginationDirectionalLabels(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		props         PaginationProps
+		previousLabel string
+		nextLabel     string
+	}{
+		{
+			name:          "numbered",
+			props:         PaginationProps{CurrentPage: 2, TotalPages: 3, BaseURL: "/items"},
+			previousLabel: "Newer <items>",
+			nextLabel:     "Older & archived",
+		},
+		{
+			name:          "cursor",
+			props:         PaginationProps{PreviousURL: "/items?before=2", NextURL: "/items?after=2", Status: "Page 2"},
+			previousLabel: "Newer <items>",
+			nextLabel:     "Older & archived",
+		},
+		{
+			name:      "cursor with a default",
+			props:     PaginationProps{PreviousURL: "/items?before=2", NextURL: "/items?after=2"},
+			nextLabel: "Older & archived",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tc.props.PreviousLabel, tc.props.NextLabel = tc.previousLabel, tc.nextLabel
+			output := testutil.RenderToString(t, Pagination(tc.props))
+			list := testutil.FindElement(testutil.ParseFragment(t, output), "ol")
+			wantPrevious := tc.previousLabel
+			if wantPrevious == "" {
+				wantPrevious = "Previous"
+			}
+			for _, dir := range []struct {
+				link *html.Node
+				rel  string
+				text string
+			}{
+				{list.FirstChild.FirstChild, "prev", wantPrevious},
+				{list.LastChild.FirstChild, "next", tc.nextLabel},
+			} {
+				rel, _ := testutil.AttrVal(dir.link, "rel")
+				if rel != dir.rel || strings.TrimSpace(testutil.NodeText(dir.link)) != dir.text || dir.link.FirstChild.Type != html.TextNode {
+					t.Fatalf("unexpected %s link: %s", dir.rel, output)
+				}
+			}
+		})
+	}
+}
+
+func TestPaginationCursorLinkAttrs(t *testing.T) {
+	static := templ.Attributes{"data-nav": "items", "data-action": "static"}
+	dynamic := templ.Attributes{"data-action": "previous"}
+	var calls []string
+	output := testutil.RenderToString(t, Pagination(PaginationProps{
+		PreviousURL:     "javascript:alert(1)",
+		NextURL:         "/items?after=2&tag=a",
+		StaticLinkAttrs: static,
+		LinkAttrs: func(page int, href string) templ.Attributes {
+			if page != 0 {
+				t.Errorf("cursor page = %d, want 0", page)
+			}
+			calls = append(calls, href)
+			if len(calls) == 1 {
+				return dynamic
+			}
+			return nil
+		},
+	}))
+	list := testutil.FindElement(testutil.ParseFragment(t, output), "ol")
+	wantURLs := []string{string(templ.URL("javascript:alert(1)")), "/items?after=2&tag=a"}
+	wantActions := []string{"previous", "static"}
+	for i, link := range []*html.Node{list.FirstChild.FirstChild, list.LastChild.FirstChild} {
+		href, _ := testutil.AttrVal(link, "href")
+		nav, _ := testutil.AttrVal(link, "data-nav")
+		action, _ := testutil.AttrVal(link, "data-action")
+		if href != wantURLs[i] || nav != "items" || action != wantActions[i] {
+			t.Fatalf("unexpected cursor link %d: %s", i, output)
+		}
+	}
+	if !slices.Equal(calls, wantURLs) {
+		t.Fatalf("callback URLs = %v", calls)
+	}
+	if !reflect.DeepEqual(static, templ.Attributes{"data-nav": "items", "data-action": "static"}) ||
+		!reflect.DeepEqual(dynamic, templ.Attributes{"data-action": "previous"}) {
+		t.Fatalf("link attributes were modified: static %v, dynamic %v", static, dynamic)
 	}
 }
 
