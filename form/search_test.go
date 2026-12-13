@@ -20,11 +20,14 @@ func TestSearchRenders(t *testing.T) {
 
 func TestSearchRepeatedQuery(t *testing.T) {
 	for _, id := range []string{"past-meetings", "decisions"} {
-		html := testutil.RenderToString(t, Search(SearchProps{
+		html := testutil.RenderToString(t, SearchControl(SearchProps{
 			ID: id, Name: "q", Label: "Buscar <actas>", LabelHidden: true,
 			Hint: "Por fecha", Error: "Fecha inválida", InputClass: "input--small",
 			Attrs: templ.Attributes{"data-preserve-attr": "value", "aria-controls": "results"},
 		}))
+		if strings.Contains(html, "<div") {
+			t.Fatal("unexpected wrapper in filter bar")
+		}
 		assertDescribedByResolves(t, html, 2)
 		for _, want := range []string{`for="` + id + `"`, `id="` + id + `"`, `name="q"`, "visually-hidden",
 			"Buscar &lt;actas&gt;", `class="input--small error"`, `data-preserve-attr="value"`, `aria-controls="results"`} {

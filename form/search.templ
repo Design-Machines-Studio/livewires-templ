@@ -20,24 +20,30 @@ type SearchProps struct {
 // Search renders a labelled native search field. Attrs belongs to the input.
 // Use InputClass instead of Attrs["class"] when styling validation states.
 templ Search(props SearchProps) {
-	{{ id := controlID(lw.DefaultStr(props.ID, props.Name)) }}
 	<div class={ lw.ClassNames("stack stack-compact", props.Class) }>
-		@controlLabel(id, lw.DefaultStr(props.Label, "Search"), props.LabelHidden, props.Error != "", false)
-		<input
-			type="search"
-			id={ id }
-			name={ props.Name }
-			value={ props.Value }
-			placeholder={ lw.DefaultStr(props.Placeholder, "Search...") }
-			if props.InputClass != "" || props.Error != "" {
-				class={ lw.ClassNames(props.InputClass, lw.If(props.Error != "", "error")) }
-			}
-			{ fieldFeedbackAttrs(id, props.Hint, nil, props.Error, "")... }
-			{ props.Attrs... }
-		/>
-		@controlError(id + "-error", props.Error, "")
-		@controlHint(id + "-hint", props.Hint, nil)
+		@SearchControl(props)
 	</div>
+}
+
+// SearchControl omits the wrapper for direct children of filter bars.
+// Class belongs to Search's wrapper. Use InputClass on the input.
+templ SearchControl(props SearchProps) {
+	{{ id := controlID(lw.DefaultStr(props.ID, props.Name)) }}
+	@controlLabel(id, lw.DefaultStr(props.Label, "Search"), props.LabelHidden, props.Error != "", false)
+	<input
+		type="search"
+		id={ id }
+		name={ props.Name }
+		value={ props.Value }
+		placeholder={ lw.DefaultStr(props.Placeholder, "Search...") }
+		if props.InputClass != "" || props.Error != "" {
+			class={ lw.ClassNames(props.InputClass, lw.If(props.Error != "", "error")) }
+		}
+		{ fieldFeedbackAttrs(id, props.Hint, nil, props.Error, "")... }
+		{ props.Attrs... }
+	/>
+	@controlError(id + "-error", props.Error, "")
+	@controlHint(id + "-hint", props.Hint, nil)
 }
 
 // SearchSimple is a convenience wrapper for search inputs.

@@ -1,6 +1,10 @@
 package component
 
-import lw "github.com/Design-Machines-Studio/livewires-templ"
+import (
+	"net/url"
+
+	lw "github.com/Design-Machines-Studio/livewires-templ"
+)
 
 // FieldError links a message to a rendered control ID. Omit ID for a form-wide error.
 type FieldError struct {
@@ -40,7 +44,7 @@ templ ErrorSummaryComponent(props ErrorSummaryProps) {
 					if issue.Message != "" {
 						<li>
 							if issue.ID != "" {
-								<a href={ "#" + issue.ID }>{ issue.Message }</a>
+								<a href={ templ.SafeURL((&url.URL{Fragment: issue.ID}).String()) }>{ issue.Message }</a>
 							} else {
 								{ issue.Message }
 							}

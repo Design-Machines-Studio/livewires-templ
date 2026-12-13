@@ -14,10 +14,10 @@ func TestErrorSummary(t *testing.T) {
 	}
 	html := testutil.RenderToString(t, ErrorSummaryComponent(ErrorSummaryProps{
 		ID: "errors", Title: "Revisar", HeadingLevel: "h3", Attrs: templ.Attributes{"autofocus": true},
-		Errors: []FieldError{{}, {Message: "Try again"}, {ID: "meeting-q", Message: "Use <dates>"}, {}},
+		Errors: []FieldError{{}, {Message: "Try again"}, {ID: "meeting:q", Message: "Use <dates>"}, {}},
 	}))
 	for _, want := range []string{`id="errors"`, `tabindex="-1"`, "autofocus", `aria-labelledby="errors-title"`,
-		`<h3 id="errors-title">Revisar</h3>`, "<li>Try again</li>", `href="#meeting-q">Use &lt;dates&gt;</a>`} {
+		`<h3 id="errors-title">Revisar</h3>`, "<li>Try again</li>", `href="#meeting:q">Use &lt;dates&gt;</a>`} {
 		if !strings.Contains(html, want) {
 			t.Errorf("missing %q in %s", want, html)
 		}
