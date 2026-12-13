@@ -1,13 +1,14 @@
 package component
 
 import (
+	"maps"
 	"net/url"
 	"strconv"
 
 	lw "github.com/Design-Machines-Studio/livewires-templ"
 )
 
-// PaginationProps holds configuration for numbered pagination.
+// PaginationProps holds configuration for numbered and cursor pagination.
 type PaginationProps struct {
 	CurrentPage  int              // Active page (1-based). An out-of-range page above TotalPages can return to the last page.
 	TotalPages   int              // Total pages. Zero allows a return to page 1 from a stale page.
@@ -25,6 +26,8 @@ type PaginationProps struct {
 	NextURL         string           // Explicit cursor-mode Next URL
 	Status          string           // Optional text between cursor links
 	StaticLinkAttrs templ.Attributes // Shared link attributes; LinkAttrs may override individual keys
+	PreviousLabel   string           // Previous link text. Defaults to "Previous".
+	NextLabel       string           // Next link text. Defaults to "Next".
 }
 
 func paginationNumbers(current, total int) []int {
@@ -59,17 +62,20 @@ func paginationNumbers(current, total int) []int {
 // pages on each side of the current page.
 templ Pagination(props PaginationProps) {
 	{{ current := max(1, props.CurrentPage) }}
+	{{ previousLabel := lw.DefaultStr(props.PreviousLabel, "Previous") }}
+	{{ nextLabel := lw.DefaultStr(props.NextLabel, "Next") }}
+	{{ label := lw.DefaultStr(props.Label, "Pagination") }}
 	if props.PreviousURL != "" || props.NextURL != "" || props.Status != "" {
-		<nav class={ lw.ClassNames("pagination", props.Class) } aria-label={ lw.DefaultStr(props.Label, "Pagination") } { props.Attrs... }>
+		<nav class={ lw.ClassNames("pagination", props.Class) } aria-label={ label } { props.Attrs... }>
 			<ol class={ props.ListClass }>
 				if props.PreviousURL != "" {
-					@paginationLink(props, 0, props.PreviousURL, "Previous", "prev", false, props.PreviousIcon)
+					@paginationLink(props, 0, props.PreviousURL, previousLabel, "prev", false, props.PreviousIcon)
 				}
 				if props.Status != "" {
 					<li>{ props.Status }</li>
 				}
 				if props.NextURL != "" {
-					@paginationLink(props, 0, props.NextURL, "Next", "next", false, props.NextIcon)
+					@paginationLink(props, 0, props.NextURL, nextLabel, "next", false, props.NextIcon)
 				}
 			</ol>
 		</nav>
@@ -79,34 +85,30 @@ templ Pagination(props PaginationProps) {
 		if err != nil {
 			{{ base = &url.URL{} }}
 		}
-		{{ label := props.Label }}
-		if label == "" {
-			{{ label = "Pagination" }}
-		}
+		{{ query := base.Query() }}
 		<nav class={ lw.ClassNames("pagination", props.Class) } aria-label={ label } { props.Attrs... }>
 			<ol class={ props.ListClass }>
 				if current > 1 {
 					{{ previous := max(1, min(current-1, props.TotalPages)) }}
-					@paginationLink(props, previous, paginationPageURL(base, previous), "Previous", "prev", false, props.PreviousIcon)
+					@paginationLink(props, previous, paginationPageURL(base, query, previous), previousLabel, "prev", false, props.PreviousIcon)
 				}
 				for _, page := range paginationNumbers(window, props.TotalPages) {
 					if page == 0 {
 						<li aria-hidden="true">…</li>
 					} else {
-						@paginationLink(props, page, paginationPageURL(base, page), strconv.Itoa(page), "", page == current, nil)
+						@paginationLink(props, page, paginationPageURL(base, query, page), strconv.Itoa(page), "", page == current, nil)
 					}
 				}
 				if current < props.TotalPages {
-					@paginationLink(props, current+1, paginationPageURL(base, current+1), "Next", "next", false, props.NextIcon)
+					@paginationLink(props, current+1, paginationPageURL(base, query, current+1), nextLabel, "next", false, props.NextIcon)
 				}
 			</ol>
 		</nav>
 	}
 }
 
-func paginationPageURL(base *url.URL, page int) string {
+func paginationPageURL(base *url.URL, query url.Values, page int) string {
 	target := *base
-	query := target.Query()
 	query.Set("page", strconv.Itoa(page))
 	target.RawQuery = query.Encode()
 	return target.String()
@@ -116,13 +118,11 @@ func paginationLinkAttrs(props PaginationProps, page int, href string) templ.Att
 	if props.LinkAttrs == nil {
 		return props.StaticLinkAttrs
 	}
-	attrs := make(templ.Attributes)
-	for name, value := range props.StaticLinkAttrs {
-		attrs[name] = value
+	if len(props.StaticLinkAttrs) == 0 {
+		return props.LinkAttrs(page, href)
 	}
-	for name, value := range props.LinkAttrs(page, href) {
-		attrs[name] = value
-	}
+	attrs := maps.Clone(props.StaticLinkAttrs)
+	maps.Copy(attrs, props.LinkAttrs(page, href))
 	return attrs
 }
 

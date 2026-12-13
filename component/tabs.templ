@@ -11,6 +11,7 @@ type TabProps struct {
 
 // TabsProps holds configuration for a tabs component.
 type TabsProps struct {
+	Label   string           // Accessible name for the inner navigation landmark
 	Items   []TabProps       // Tab items
 	Variant string           // CSS modifier: "pills" for pill style
 	Class   string           // Additional CSS classes from consumer
@@ -20,7 +21,11 @@ type TabsProps struct {
 // Tabs renders a link-based tab navigation.
 templ Tabs(props TabsProps) {
 	<div class={ lw.ClassNames("tabs", lw.VariantClass("tabs", props.Variant), props.Class) } { props.Attrs... }>
-		<nav class="list">
+		<nav class="list"
+			if props.Label != "" {
+				aria-label={ props.Label }
+			}
+		>
 			for _, tab := range props.Items {
 				if tab.Active {
 					<a class="tab" href={ tab.Href } aria-current="page">{ tab.Label }</a>

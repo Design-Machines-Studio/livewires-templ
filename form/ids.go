@@ -20,10 +20,10 @@ import (
 //
 // Every id emitted by this package therefore passes through sanitizeIDPart.
 //
-// Ids are derived from the field name alone, so two controls of different kinds
+// Unless explicitly supplied, IDs are derived from the field name, so two controls of different kinds
 // that share a name (a Field and a Checkbox both named "email") emit the same
 // hint and error ids. A component cannot detect that across call sites; give
-// controls on one page distinct names.
+// controls on one page distinct IDs or names.
 
 // nameFallback is used when a name sanitizes to the empty string. An id must
 // never be empty or begin with a stray separator.
@@ -63,6 +63,13 @@ func sanitizeIDPartOr(s, fallback string) string {
 		return id
 	}
 	return fallback
+}
+
+// ControlID returns the rendered ID for a Field, Search, Select or Textarea.
+// Pass the explicit ID if set, otherwise the name. Use the result for links
+// and focus targets only. Passing it back as a prop would escape it again.
+func ControlID(idOrName string) string {
+	return controlID(idOrName)
 }
 
 // controlID is the id of the input a label points at with `for`. Both sides of
