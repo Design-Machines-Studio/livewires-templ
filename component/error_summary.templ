@@ -1,0 +1,58 @@
+package component
+
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
+// FieldError links a message to a rendered control ID. Omit ID for a form-wide error.
+type FieldError struct {
+	ID      string
+	Message string
+}
+
+// ErrorSummaryProps describes errors in reading order. Supply a unique ID for
+// focus and heading association. The application decides when to focus it.
+type ErrorSummaryProps struct {
+	ID           string
+	Title        string // Defaults to "Check the form"
+	HeadingLevel string // h1 through h6, defaults to h2
+	Errors       []FieldError
+	Class        string
+	Attrs        templ.Attributes // Additional attributes on the focus target
+}
+
+// ErrorSummaryComponent skips empty messages and renders nothing on success.
+templ ErrorSummaryComponent(props ErrorSummaryProps) {
+	{{ first := 0 }}
+	for first < len(props.Errors) && props.Errors[first].Message == "" {
+		{{ first++ }}
+	}
+	if first < len(props.Errors) {
+		{{ titleID := lw.If(props.ID != "", props.ID + "-title") }}
+		{{ attrs := templ.Attributes{"tabindex": "-1"} }}
+		if titleID != "" {
+			{{ attrs["aria-labelledby"] = titleID }}
+			{{ attrs["role"] = "group" }}
+		}
+		{{ for key, value := range props.Attrs { attrs[key] = value } }}
+		@AlertComponent(AlertProps{Variant: "danger", ID: props.ID, Class: props.Class, Attrs: attrs}) {
+			@identifiedHeading(props.HeadingLevel, lw.DefaultStr(props.Title, "Check the form"), "", titleID)
+			<ul>
+				for _, issue := range props.Errors[first:] {
+					if issue.Message != "" {
+						<li>
+							if issue.ID != "" {
+								<a href={ "#" + issue.ID }>{ issue.Message }</a>
+							} else {
+								{ issue.Message }
+							}
+						</li>
+					}
+				}
+			</ul>
+		}
+	}
+}
+
+// ErrorSummary renders a focusable summary with the default heading.
+templ ErrorSummary(id string, errors []FieldError) {
+	@ErrorSummaryComponent(ErrorSummaryProps{ID: id, Errors: errors})
+}

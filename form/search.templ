@@ -4,6 +4,11 @@ import lw "github.com/Design-Machines-Studio/livewires-templ"
 
 // SearchProps holds configuration for a search input component.
 type SearchProps struct {
+	ID          string           // Stable control ID, defaults to Name. Use distinct IDs for repeated query names.
+	Label       string           // Defaults to Search
+	LabelHidden bool             // Keep the accessible name in compact filters
+	Hint        string           // Guidance attached to the input
+	InputClass  string           // Input classes, including when invalid
 	Name        string           // Field name
 	Value       string           // Current value
 	Placeholder string           // Placeholder text (default: "Search...")
@@ -12,42 +17,26 @@ type SearchProps struct {
 	Attrs       templ.Attributes // Catch-all: data-*, aria-*, etc.
 }
 
-// searchPlaceholder returns the placeholder, defaulting to "Search...".
-func searchPlaceholder(p string) string {
-	if p == "" {
-		return "Search..."
-	}
-	return p
-}
-
-// Search renders a search input field.
+// Search renders a labelled native search field. Attrs belongs to the input.
+// Use InputClass instead of Attrs["class"] when styling validation states.
 templ Search(props SearchProps) {
+	{{ id := controlID(lw.DefaultStr(props.ID, props.Name)) }}
 	<div class={ lw.ClassNames("stack stack-compact", props.Class) }>
-		if props.Error != "" {
-			<label for={ controlID(props.Name) } class="error">Search</label>
-			<input
-				type="search"
-				id={ controlID(props.Name) }
-				name={ props.Name }
-				value={ props.Value }
-				placeholder={ searchPlaceholder(props.Placeholder) }
-				class="error"
-				aria-invalid="true"
-				aria-describedby={ errorID(props.Name) }
-				{ props.Attrs... }
-			/>
-			<p id={ errorID(props.Name) } class="error" role="alert">{ props.Error }</p>
-		} else {
-			<label for={ controlID(props.Name) }>Search</label>
-			<input
-				type="search"
-				id={ controlID(props.Name) }
-				name={ props.Name }
-				value={ props.Value }
-				placeholder={ searchPlaceholder(props.Placeholder) }
-				{ props.Attrs... }
-			/>
-		}
+		@controlLabel(id, lw.DefaultStr(props.Label, "Search"), props.LabelHidden, props.Error != "", false)
+		<input
+			type="search"
+			id={ id }
+			name={ props.Name }
+			value={ props.Value }
+			placeholder={ lw.DefaultStr(props.Placeholder, "Search...") }
+			if props.InputClass != "" || props.Error != "" {
+				class={ lw.ClassNames(props.InputClass, lw.If(props.Error != "", "error")) }
+			}
+			{ fieldFeedbackAttrs(id, props.Hint, nil, props.Error, "")... }
+			{ props.Attrs... }
+		/>
+		@controlError(id + "-error", props.Error, "")
+		@controlHint(id + "-hint", props.Hint, nil)
 	</div>
 }
 
