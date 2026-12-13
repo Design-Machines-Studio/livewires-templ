@@ -1,5 +1,7 @@
 # Reusable UI components
 
+[Build a searchable Fixture](../examples/fixtures/README.md) · [Consumer audit and adoption priorities](../docs/fixture-readiness.md)
+
 Use Live Wires v2.32.0 for dialog headings, compact stack actions, and the new
 table presentation options. The Templ package emits markup. The application
 owns state, validation and requests.

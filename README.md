@@ -1,5 +1,7 @@
 # Live Wires Templ
 
+[Build a searchable Fixture](examples/fixtures/README.md) · [Consumer audit and adoption priorities](docs/fixture-readiness.md)
+
 Go/Templ component library for [Live Wires](https://github.com/Design-Machines-Studio/livewires) CSS framework. Emits semantic HTML with Live Wires class names. **No CSS bundled** — CSS is a peer dependency.
 
 ## Install

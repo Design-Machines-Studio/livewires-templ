@@ -1,0 +1,87 @@
+package main
+
+import (
+	"fmt"
+	"github.com/Design-Machines-Studio/livewires-templ/component"
+	"github.com/Design-Machines-Studio/livewires-templ/form"
+)
+
+templ page(v list, quorum, message string, checked bool) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>Meeting review</title>
+			<link rel="stylesheet" href="/main.css"/>
+			<script type="module" src="/datastar.js"></script>
+		</head>
+		<body>
+			<main class="center measure box stack">
+				<h1>Meeting review</h1>
+				<form method="get" action="/" role="search" class="stack" data-signals="{searchFailed: false}" data-indicator:searching
+					data-on:submit__prevent="if (!$searching) { $searchFailed = false; @get(el.action, {contentType: 'form', retryMaxCount: 0}) }"
+					data-on:datastar-fetch="if (evt.detail.el === el && ['error', 'retries-failed'].includes(evt.detail.type)) $searchFailed = true">
+					@form.Search(form.SearchProps{
+						ID: "past-search", Name: "q", Label: "Search completed meetings", Value: v.Query,
+						Attrs: templ.Attributes{"aria-controls": "meetings", "maxlength": "120", "autocomplete": "off"},
+					})
+					@form.Select(form.SelectProps{
+						Name: "member", Label: "Facilitator", Placeholder: "All members",
+						Options: []form.Option{
+							{Label: "Ada Mercer", Value: "ada", Selected: v.Member == "ada"},
+							{Label: "Lee Chen", Value: "lee", Selected: v.Member == "lee"},
+						},
+					})
+					<div class="cluster">
+						@component.SubmitButton("Apply filters", "accent")
+						<a href="/">Clear filters</a>
+						<span role="status" data-text="$searching ? 'Searching…' : $searchFailed ? 'Search failed. Previous results are still shown. Try again.' : ''"></span>
+					</div>
+				</form>
+				@results(v)
+				<form method="post" action="/check" class="stack">
+					<h2>Meeting settings</h2>
+					@component.ErrorSummaryComponent(component.ErrorSummaryProps{
+						ID: "settings-errors", HeadingLevel: "h3", Attrs: templ.Attributes{"autofocus": true},
+						Errors: []component.FieldError{{ID: "quorum", Message: message}},
+					})
+					if checked && message == "" {
+						@component.Alert("success", "Quorum is valid. No changes were saved.")
+					}
+					@form.Field(form.FieldProps{Label: "Quorum", Name: "quorum", Value: quorum, Hint: "1 to 12 members", Required: true, Error: message, Attrs: templ.Attributes{"inputmode": "numeric"}})
+					@component.SubmitButton("Check quorum", "accent")
+				</form>
+			</main>
+		</body>
+	</html>
+}
+
+templ results(v list) {
+	<p id="meeting-count" role="status" aria-atomic="true">
+		{ fmt.Sprintf("Matching meetings: %d", v.Count) }
+		if v.Member == "ada" {
+			{ " · Ada Mercer" }
+		} else if v.Member == "lee" {
+			{ " · Lee Chen" }
+		}
+		if v.Query != "" {
+			<span class="break-words" data-ignore>{ " · " + v.Query }</span>
+		}
+	</p>
+	<section id="meetings" class="stack stack-compact" aria-labelledby="results-title" data-attr:aria-busy="$searching ? 'true' : 'false'">
+		<h2 id="results-title" tabindex="-1">Completed meetings</h2>
+		if v.Count == 0 {
+			@component.EmptyStateComponent(component.EmptyStateProps{Message: "No meetings match.", ActionHref: "/", ActionLabel: "Clear filters"})
+		} else {
+			<ul>
+				for _, title := range v.Rows {
+					<li>{ title }</li>
+				}
+			</ul>
+			if v.Total > 1 {
+				@component.Pagination(component.PaginationProps{Label: "Meeting pages", BaseURL: v.Base + "#results-title", CurrentPage: v.Page, TotalPages: v.Total})
+			}
+		}
+	</section>
+}
