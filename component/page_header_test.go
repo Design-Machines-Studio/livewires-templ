@@ -40,7 +40,7 @@ func TestPageHeaderOptionalContentAndAttributes(t *testing.T) {
 		`<header class="section section-snug"`,
 		`data-page-header="membership"`,
 		`aria-label="Membership settings"`,
-		`<div class="cluster cluster-between items-end"><div class="prose"><h1 id="membership-heading" tabindex="-1">Membership settings</h1>`,
+		`<div class="page-header-row cluster cluster-between items-end"><div class="page-header-text prose"><h1 id="membership-heading" tabindex="-1">Membership settings</h1>`,
 		`<p class="lead text-sm">A long description that remains readable below the page title.</p>`,
 		`<p class="text-sm">Changes take effect after saving.</p>`,
 		`<a href="/members" class="button">View members</a>`,
@@ -52,7 +52,7 @@ func TestPageHeaderOptionalContentAndAttributes(t *testing.T) {
 	}
 }
 
-func TestPageHeaderActionsWithoutLayoutClassKeepsContentWrapper(t *testing.T) {
+func TestPageHeaderActionsShareTheTitleRow(t *testing.T) {
 	html := testutil.RenderToString(t, PageHeaderComponent(PageHeaderProps{
 		Title: "Notifications",
 		Actions: templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
@@ -60,7 +60,7 @@ func TestPageHeaderActionsWithoutLayoutClassKeepsContentWrapper(t *testing.T) {
 			return err
 		}),
 	}))
-	if !strings.Contains(html, `<header class=""><div><h1>Notifications</h1></div><button type="button">Mark all read</button></header>`) {
+	if !strings.Contains(html, `<header class=""><div class="page-header-row"><div class="page-header-text"><h1>Notifications</h1></div><button type="button">Mark all read</button></div></header>`) {
 		t.Fatalf("unexpected actions header: %s", html)
 	}
 }

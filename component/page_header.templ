@@ -1,5 +1,7 @@
 package component
 
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
 // PageHeaderProps configures a semantic page heading and its optional content.
 type PageHeaderProps struct {
 	Title        string
@@ -24,17 +26,20 @@ type PageHeaderProps struct {
 }
 
 // PageHeaderComponent renders a page header with an H1, optional lead, actions,
-// and supplementary content. Consumers provide any layout classes they need.
+// and supplementary content. With Actions, the title and lead share one row
+// with the actions: the row is marked page-header-row and the text
+// page-header-text, and Live Wires aligns the actions with the baseline of the
+// lowest line of text. LayoutClass and ContentClass add to those hooks; leave
+// LayoutClass empty so every page header aligns the same way.
 templ PageHeaderComponent(props PageHeaderProps) {
 	<header class={ props.Class } { props.Attrs... }>
 		if props.Actions != nil {
-			if props.LayoutClass != "" {
-				<div class={ props.LayoutClass }>
-					@pageHeaderActionContent(props)
+			<div class={ lw.ClassNames("page-header-row", props.LayoutClass) }>
+				<div class={ lw.ClassNames("page-header-text", props.ContentClass) }>
+					@pageHeaderText(props)
 				</div>
-			} else {
-				@pageHeaderActionContent(props)
-			}
+				@props.Actions
+			</div>
 		} else {
 			@pageHeaderText(props)
 		}
@@ -42,19 +47,6 @@ templ PageHeaderComponent(props PageHeaderProps) {
 			@props.Footer
 		}
 	</header>
-}
-
-templ pageHeaderActionContent(props PageHeaderProps) {
-	if props.ContentClass != "" {
-		<div class={ props.ContentClass }>
-			@pageHeaderText(props)
-		</div>
-	} else {
-		<div>
-			@pageHeaderText(props)
-		</div>
-	}
-	@props.Actions
 }
 
 templ pageHeaderText(props PageHeaderProps) {
