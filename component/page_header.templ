@@ -26,27 +26,46 @@ type PageHeaderProps struct {
 }
 
 // PageHeaderComponent renders a page header with an H1, optional lead, actions,
-// and supplementary content. With Actions, the title and lead share one row
-// with the actions: the row is marked page-header-row and the text
-// page-header-text, and Live Wires aligns the actions with the baseline of the
-// lowest line of text. LayoutClass and ContentClass add to those hooks; leave
-// LayoutClass empty so every page header aligns the same way.
+// and supplementary content. With Actions and no LayoutClass, the title and
+// lead share one row with the actions: the row is marked page-header-row and
+// the text page-header-text, and Live Wires sets the actions on the baseline of
+// the lowest line of text, heading or lead. ContentClass adds to the text hook.
+// A non-empty LayoutClass keeps the earlier caller-owned layout markup
+// unchanged, without the hooks, so existing callers render as before.
 templ PageHeaderComponent(props PageHeaderProps) {
 	<header class={ props.Class } { props.Attrs... }>
-		if props.Actions != nil {
-			<div class={ lw.ClassNames("page-header-row", props.LayoutClass) }>
+		if props.Actions == nil {
+			@pageHeaderText(props)
+		} else if props.LayoutClass != "" {
+			<div class={ props.LayoutClass }>
+				@pageHeaderActionContent(props)
+			</div>
+		} else {
+			<div class="page-header-row">
 				<div class={ lw.ClassNames("page-header-text", props.ContentClass) }>
 					@pageHeaderText(props)
 				</div>
 				@props.Actions
 			</div>
-		} else {
-			@pageHeaderText(props)
 		}
 		if props.Footer != nil {
 			@props.Footer
 		}
 	</header>
+}
+
+// pageHeaderActionContent is the caller-owned LayoutClass markup.
+templ pageHeaderActionContent(props PageHeaderProps) {
+	if props.ContentClass != "" {
+		<div class={ props.ContentClass }>
+			@pageHeaderText(props)
+		</div>
+	} else {
+		<div>
+			@pageHeaderText(props)
+		</div>
+	}
+	@props.Actions
 }
 
 templ pageHeaderText(props PageHeaderProps) {

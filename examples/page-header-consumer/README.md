@@ -24,10 +24,16 @@ The caller owns the row's markup and classes. Both slots render without actions.
 | --- | --- |
 | Content/settings title and introduction | `Title`, `Lead`, `Class` |
 | Member directory with a live count | `Title`, `TitleSuffix`, `HeadingAttrs` |
-| Dashboard or list with actions | `Actions`, `LayoutClass`, `ContentClass` |
+| Dashboard or list with actions | `Actions`, optional `ContentClass` |
 | Notifications with context beside actions | `Supplement` within the title column |
-| Atlas title/actions and separate lead/sync row | `Actions`, `LayoutClass`, `Footer` |
+| Atlas title/actions and separate lead/sync row | `Actions`, `Footer` |
 | Governance proposal summary and metadata | `Title`, `Lead`, `Supplement`, `HeadingAttrs` |
+
+With `Actions` and no `LayoutClass`, the title, lead and actions share one
+row marked `page-header-row`. Live Wires sets the actions on the baseline of
+the lowest line of text, heading or lead, and wraps them below when the row is
+too narrow. A non-empty `LayoutClass` keeps the earlier caller-owned markup
+unchanged, without those hooks; drop it to adopt the shared alignment.
 
 Profile and organization identity headers remain separate components. Page
 navigation, breadcrumbs, forms, permissions and transport stay with the caller.

@@ -40,7 +40,7 @@ func TestPageHeaderOptionalContentAndAttributes(t *testing.T) {
 		`<header class="section section-snug"`,
 		`data-page-header="membership"`,
 		`aria-label="Membership settings"`,
-		`<div class="page-header-row cluster cluster-between items-end"><div class="page-header-text prose"><h1 id="membership-heading" tabindex="-1">Membership settings</h1>`,
+		`<div class="cluster cluster-between items-end"><div class="prose"><h1 id="membership-heading" tabindex="-1">Membership settings</h1>`,
 		`<p class="lead text-sm">A long description that remains readable below the page title.</p>`,
 		`<p class="text-sm">Changes take effect after saving.</p>`,
 		`<a href="/members" class="button">View members</a>`,
