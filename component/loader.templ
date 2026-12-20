@@ -73,6 +73,7 @@ templ Loader(label string, variant string) {
 type LoadingRegionProps struct {
 	Indicator      templ.Component  // Optional decorative indicator; nil keeps the skeleton fallback
 	IndicatorClass string           // Optional indicator wrapper classes; use loader-panel for Driver Line
+	Notice         string           // Optional short label; renders a loader-notice over the top of the content
 	ID             string           // Stable ID for the operation root
 	Label          string           // Accessible name for this operation region
 	Class          string           // Additional CSS classes from consumer
@@ -97,7 +98,16 @@ templ LoadingRegionComponent(props LoadingRegionProps) {
 	>
 		<div data-loading-content aria-busy="false">
 			{ children... }
-			if props.Indicator != nil {
+			if props.Notice != "" {
+				<span class={ lw.ClassNames("loader-notice", props.IndicatorClass) } data-loading-indicator hidden aria-hidden="true">
+					if props.Indicator != nil {
+						@props.Indicator
+					} else {
+						@LoaderIcon("ratchet")
+					}
+					<span>{ props.Notice }</span>
+				</span>
+			} else if props.Indicator != nil {
 				<span
 					if props.IndicatorClass != "" {
 						class={ props.IndicatorClass }
@@ -122,6 +132,15 @@ templ LoadingRegionComponent(props LoadingRegionProps) {
 // LoadingRegion wraps operation content with native fallback hooks for optional loading behavior.
 templ LoadingRegion(label string) {
 	@LoadingRegionComponent(LoadingRegionProps{Label: label}) {
+		{ children... }
+	}
+}
+
+// LoadingNoticeRegion wraps content that refreshes in place, such as a
+// filtered list. While the controller shows it, the Ratchet and notice sit
+// over the top of the content and the content dims.
+templ LoadingNoticeRegion(id, notice string) {
+	@LoadingRegionComponent(LoadingRegionProps{ID: id, Notice: notice}) {
 		{ children... }
 	}
 }
