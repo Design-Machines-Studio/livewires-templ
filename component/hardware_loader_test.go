@@ -165,3 +165,25 @@ func TestOverlayKeepsStatusOutsideHiddenSurface(t *testing.T) {
 		t.Fatal("visual visibility and label focus hooks required")
 	}
 }
+
+// The fixture is the Live Wires loaders.html "Loading notice" example in its
+// idle state: the reference preview sets aria-busy="true" and drops hidden so
+// the notice stays visible.
+func TestReferenceLoadingNotice(t *testing.T) {
+	list := staticHTML(`<ul class="list-none"><li>Ada Mercer</li><li>Ben Okafor</li><li>Chris Lund</li></ul>`)
+	assertMatchesReference(t, "loader-notice.html", withChildren(LoadingRegionComponent(LoadingRegionProps{Label: "Example results", Notice: "Loading"}), list))
+}
+
+func TestLoadingNoticeKeepsOneAnnouncement(t *testing.T) {
+	html := testutil.RenderToString(t, withChildren(LoadingNoticeRegion("files-loading", "Loading"), staticHTML(`<p>Files</p>`)))
+	if strings.Count(html, `role="status"`) != 1 || strings.Contains(html, "skeleton") {
+		t.Fatalf("notice must replace the skeleton and keep the single status: %s", html)
+	}
+	if !strings.Contains(html, `class="loader-notice" data-loading-indicator hidden aria-hidden="true"`) || !strings.Contains(html, "loader--ratchet") {
+		t.Fatalf("notice must be a hidden decorative Ratchet indicator: %s", html)
+	}
+	custom := testutil.RenderToString(t, LoadingRegionComponent(LoadingRegionProps{Notice: "Saving", Indicator: LoaderIcon("torque"), IndicatorClass: "extra"}))
+	if !strings.Contains(custom, `class="loader-notice extra"`) || !strings.Contains(custom, "loader--torque") || strings.Contains(custom, "loader--ratchet") {
+		t.Fatalf("notice must use a caller indicator and class: %s", custom)
+	}
+}
