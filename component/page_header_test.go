@@ -52,7 +52,7 @@ func TestPageHeaderOptionalContentAndAttributes(t *testing.T) {
 	}
 }
 
-func TestPageHeaderActionsWithoutLayoutClassKeepsContentWrapper(t *testing.T) {
+func TestPageHeaderActionsShareTheTitleRow(t *testing.T) {
 	html := testutil.RenderToString(t, PageHeaderComponent(PageHeaderProps{
 		Title: "Notifications",
 		Actions: templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
@@ -60,7 +60,7 @@ func TestPageHeaderActionsWithoutLayoutClassKeepsContentWrapper(t *testing.T) {
 			return err
 		}),
 	}))
-	if !strings.Contains(html, `<header class=""><div><h1>Notifications</h1></div><button type="button">Mark all read</button></header>`) {
+	if !strings.Contains(html, `<header class=""><div class="page-header-row"><div class="page-header-text"><h1>Notifications</h1></div><button type="button">Mark all read</button></div></header>`) {
 		t.Fatalf("unexpected actions header: %s", html)
 	}
 }

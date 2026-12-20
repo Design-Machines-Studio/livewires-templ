@@ -1,5 +1,7 @@
 package component
 
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
 // PageHeaderProps configures a semantic page heading and its optional content.
 type PageHeaderProps struct {
 	Title        string
@@ -24,19 +26,27 @@ type PageHeaderProps struct {
 }
 
 // PageHeaderComponent renders a page header with an H1, optional lead, actions,
-// and supplementary content. Consumers provide any layout classes they need.
+// and supplementary content. With Actions and no LayoutClass, the title and
+// lead share one row with the actions: the row is marked page-header-row and
+// the text page-header-text, and Live Wires sets the actions on the baseline of
+// the lowest line of text, heading or lead. ContentClass adds to the text hook.
+// A non-empty LayoutClass keeps the earlier caller-owned layout markup
+// unchanged, without the hooks, so existing callers render as before.
 templ PageHeaderComponent(props PageHeaderProps) {
 	<header class={ props.Class } { props.Attrs... }>
-		if props.Actions != nil {
-			if props.LayoutClass != "" {
-				<div class={ props.LayoutClass }>
-					@pageHeaderActionContent(props)
-				</div>
-			} else {
-				@pageHeaderActionContent(props)
-			}
-		} else {
+		if props.Actions == nil {
 			@pageHeaderText(props)
+		} else if props.LayoutClass != "" {
+			<div class={ props.LayoutClass }>
+				@pageHeaderActionContent(props)
+			</div>
+		} else {
+			<div class="page-header-row">
+				<div class={ lw.ClassNames("page-header-text", props.ContentClass) }>
+					@pageHeaderText(props)
+				</div>
+				@props.Actions
+			</div>
 		}
 		if props.Footer != nil {
 			@props.Footer
@@ -44,6 +54,7 @@ templ PageHeaderComponent(props PageHeaderProps) {
 	</header>
 }
 
+// pageHeaderActionContent is the caller-owned LayoutClass markup.
 templ pageHeaderActionContent(props PageHeaderProps) {
 	if props.ContentClass != "" {
 		<div class={ props.ContentClass }>
