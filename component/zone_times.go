@@ -60,8 +60,8 @@ func NewZoneView(now time.Time, viewerZone string) (ZoneView, error) {
 		Zone:     viewerZone,
 		Time:     zoneClock(local),
 		now:      local,
-		dayStart: time.Date(y, m, d, 0, 0, 0, 0, loc),
-		dayEnd:   time.Date(y, m, d+1, 0, 0, 0, 0, loc),
+		dayStart: startOfDay(y, m, d, loc),
+		dayEnd:   startOfDay(y, m, d+1, loc),
 	}
 	v.Now = v.percent(now)
 	return v, nil
@@ -95,6 +95,16 @@ func loadZone(zone string) (*time.Location, error) {
 		return nil, fmt.Errorf("zone times: %q is not an IANA time zone", zone)
 	}
 	return time.LoadLocation(zone)
+}
+
+// startOfDay is the first instant of a date. Some zones skip midnight when
+// their clocks change, and time.Date may then return the evening before.
+func startOfDay(y int, m time.Month, d int, loc *time.Location) time.Time {
+	start := time.Date(y, m, d, 0, 0, 0, 0, loc)
+	if dayKey(start) != dayKey(time.Date(y, m, d, 12, 0, 0, 0, loc)) {
+		_, start = start.ZoneBounds()
+	}
+	return start
 }
 
 func zoneClock(t time.Time) string { return t.Format("3:04 PM") }
@@ -211,13 +221,22 @@ const (
 	zoneDayExpression    = `$_zoneNow ? new Intl.DateTimeFormat('en-US', {timeZone: el.dataset.zone, weekday: 'long'}).format(` + zoneAt + `) + ({'-1': ' · Yesterday', '0': ' · Today', '1': ' · Tomorrow'}[` + zoneDayGap + `] ?? '') : el.textContent`
 	zoneNowExpression    = `$_zoneNow ? ` + zoneViewerMins + ` / 14.4 + '%' : el.style.insetInlineStart`
 	zoneSliderValue      = `$_zoneNow && (el.value = ` + zoneViewerMins + `)`
-	zoneSliderInput      = `$_zoneShift += el.value - ` + zoneViewerMins
-	zoneSliderText       = `$_zoneNow ? ` + zoneViewerText + ` + ($_zoneShift ? '' : ', now') + '. Their time ' + ` + zoneLocalText + ` : false`
-	zoneResetExpression  = `$_zoneShift = 0; el.closest('.zone-times').querySelector('input[type=range]').focus()`
+	// A jump across a clock change lands an hour off, so it is corrected once.
+	// Single steps are not, or the arrow keys could not pass a skipped hour.
+	zoneSliderInput = `const to = +el.value, by = to - ` + zoneViewerMins + `; $_zoneShift += by; Math.abs(by) > 60 && ($_zoneShift += (to - ` + zoneViewerMins + ` + 2160) % 1440 - 720)`
+	zoneSliderText       = `$_zoneNow ? ` + zoneViewerText + ` + ($_zoneShift ? '' : ', now') + '. Their time ' + ` + zoneLocalText + ` : el.getAttribute('aria-valuetext')`
+	zoneResetExpression  = `$_zoneShift = 0; el.closest('.zone-times').querySelector('input[type=range]')?.focus()`
 )
 
-func zoneSignals(viewerZone string) string {
-	return `{_zoneNow: 0, _zoneShift: 0, _zoneViewer: ` + strconv.Quote(viewerZone) + `}`
+// zoneViewerSignal is separate from the shared time, which a server patch must
+// not reset, so a patch for another viewer zone still takes effect.
+func zoneViewerSignal(viewerZone string) string {
+	return `{_zoneViewer: ` + strconv.Quote(viewerZone) + `}`
+}
+
+// zoneValueText matches what the slider speaks once Datastar starts.
+func zoneValueText(view ZoneView, zone ZoneTime) string {
+	return view.Time + ", now. Their time " + zone.Time
 }
 
 // daySliderValue rounds to the slider's quarter-hour steps.

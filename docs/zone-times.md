@@ -45,6 +45,9 @@ offset in seconds, for sorting rows or grouping people who share a time.
   nothing is announced as time passes.
 - The slider speaks the viewer's time and the time in its zone. A table has one
   slider in the tab order, because every row moves the same time.
+- The UTC offset, the gap from the viewer and the filled spans describe the
+  moment the page was rendered. They do not follow the slider past a clock
+  change.
 - Text is US English with a 12-hour clock.
 
 ## What the application owns

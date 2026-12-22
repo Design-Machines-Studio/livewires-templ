@@ -16,7 +16,8 @@ type ZoneTimesProps struct {
 templ ZoneTimesComponent(props ZoneTimesProps) {
 	<div
 		class={ lw.ClassNames("zone-times", props.Class) }
-		data-signals__ifmissing={ zoneSignals(props.View.Zone) }
+		data-signals__ifmissing="{_zoneNow: 0, _zoneShift: 0}"
+		data-signals={ zoneViewerSignal(props.View.Zone) }
 		data-init={ zoneTickExpression }
 		data-on-interval__duration.15s={ zoneTickExpression }
 		{ props.Attrs... }
@@ -58,6 +59,7 @@ type DayBarProps struct {
 	Now         float64          // Marker position in percent
 	Description string           // Visually hidden sentence that says what the fills mean
 	Label       string           // Accessible slider name. Empty renders a read-only bar
+	ValueText   string           // What the slider speaks before Datastar starts, e.g. "9:14 AM"
 	Zone        string           // IANA zone whose time the slider also speaks. Required with Label
 	SkipTab     bool             // Leave this slider out of the tab order when another one moves the same time
 	Class       string           // Additional CSS classes from consumer
@@ -72,13 +74,13 @@ templ DayBarComponent(props DayBarProps) {
 		for _, span := range props.Spans {
 			<span class="fill" style={ daySpanStyle(span) }></span>
 		}
-		<span
+		<div
 			class="now"
 			style={ dayNowStyle(props.Now) }
 			if props.Label != "" {
 				data-style:inset-inline-start={ zoneNowExpression }
 			}
-		></span>
+		></div>
 		if props.Label != "" {
 			<input
 				type="range"
@@ -91,6 +93,9 @@ templ DayBarComponent(props DayBarProps) {
 					tabindex="-1"
 				}
 				aria-label={ props.Label }
+				if props.ValueText != "" {
+					aria-valuetext={ props.ValueText }
+				}
 				data-zone={ props.Zone }
 				data-attr:disabled="!$_zoneNow"
 				data-attr:aria-valuetext={ zoneSliderText }
@@ -106,7 +111,7 @@ templ DayBarComponent(props DayBarProps) {
 
 // DayBar renders one zone's daytime on the viewer's day as a slider.
 templ DayBar(view ZoneView, zone ZoneTime, label string) {
-	@DayBarComponent(DayBarProps{Spans: zone.Daytime, Now: view.Now, Description: zone.DaytimeText, Label: label, Zone: zone.Zone})
+	@DayBarComponent(DayBarProps{Spans: zone.Daytime, Now: view.Now, Description: zone.DaytimeText, Label: label, ValueText: zoneValueText(view, zone), Zone: zone.Zone})
 }
 
 // ZoneViewerTimeProps holds configuration for the viewer's own time.
@@ -122,7 +127,7 @@ templ ZoneViewerTimeComponent(props ZoneViewerTimeProps) {
 	<div class={ lw.ClassNames("zone-viewer-time", props.Class) } { props.Attrs... }>
 		<span>
 			Your time
-			<output data-text={ zoneViewerExpression }>{ props.View.Time }</output>
+			<strong data-text={ zoneViewerExpression }>{ props.View.Time }</strong>
 		</span>
 		<button
 			class="button button--small button--subtle"
@@ -206,21 +211,21 @@ templ ZoneTableComponent(props ZoneTableProps) {
 						<td>
 							@ZoneClock(row.Zone)
 						</td>
-						<td data-label="Place">
+						<th scope="row" data-label="Place">
 							<span>
 								<strong>{ place }</strong> <span class="offset">{ row.Zone.OffsetLabel }</span>
 								if row.Note != "" {
 									<span class="note">{ row.Note }</span>
 								}
 							</span>
-						</td>
+						</th>
 						<td data-label={ detail }>
 							if row.Detail != nil {
 								@row.Detail
 							}
 						</td>
 						<td data-label="Daytime (your day)">
-							@DayBarComponent(DayBarProps{Spans: row.Zone.Daytime, Now: props.View.Now, Description: row.Zone.DaytimeText, Label: "Your time, " + place, Zone: row.Zone.Zone, SkipTab: i > 0})
+							@DayBarComponent(DayBarProps{Spans: row.Zone.Daytime, Now: props.View.Now, Description: row.Zone.DaytimeText, Label: "Your time, " + place, ValueText: zoneValueText(props.View, row.Zone), Zone: row.Zone.Zone, SkipTab: i > 0})
 						</td>
 					</tr>
 				}

@@ -84,20 +84,41 @@ func TestZoneDaytimeSpans(t *testing.T) {
 	}
 }
 
+// Santiago skips midnight on September 6, 2026: the day starts at 1 AM.
+func TestZoneDayThatSkipsMidnight(t *testing.T) {
+	_, got := zoneAtInstant(t, time.Date(2026, 9, 6, 16, 0, 0, 0, time.UTC), "America/Santiago", "Asia/Tokyo")
+	if len(got.Daytime) == 0 {
+		t.Fatal("no daytime")
+	}
+	for _, span := range got.Daytime {
+		if span.End <= span.Start {
+			t.Errorf("reversed span %v", span)
+		}
+	}
+	if !strings.Contains(got.DaytimeText, "is 1:00 AM to 8:00 AM and 8:00 PM to midnight") {
+		t.Errorf("text = %q", got.DaytimeText)
+	}
+	// 11:30 PM the evening before is still before the end of that day.
+	view, _ := zoneAtInstant(t, time.Date(2026, 9, 6, 3, 30, 0, 0, time.UTC), "America/Santiago", "UTC")
+	if view.Time != "11:30 PM" || view.Now > 98 {
+		t.Errorf("evening before: %s %v", view.Time, view.Now)
+	}
+}
+
 func TestZoneSummarySlider(t *testing.T) {
 	view, zone := zoneAtInstant(t, zoneInstant, "Asia/Makassar", "America/St_Johns")
 	html := testutil.RenderToString(t, ZoneSummaryComponent(ZoneSummaryProps{View: view, Zone: zone, Class: "mt-1", Attrs: templ.Attributes{"id": "local"}}))
 	for _, want := range []string{
 		`class="zone-times zone-summary mt-1"`, `id="local"`,
 		"9:44 PM", "Monday · Yesterday", "11 hours 30 minutes behind you", "9:14 AM",
-		`value="555" disabled`, `aria-label="Your time"`, `data-attr:disabled="!$_zoneNow"`,
+		`value="555" disabled`, `aria-label="Your time"`, `aria-valuetext="9:14 AM, now. Their time 9:44 PM"`, `data-attr:disabled="!$_zoneNow"`,
 		`style="visibility: hidden"`, `data-signals__ifmissing=`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("missing %q in %s", want, html)
 		}
 	}
-	for _, reject := range []string{"aria-live", "@intl", "tabindex"} {
+	for _, reject := range []string{"aria-live", "<output", "@intl", "tabindex"} {
 		if strings.Contains(html, reject) {
 			t.Errorf("unexpected %q", reject)
 		}
