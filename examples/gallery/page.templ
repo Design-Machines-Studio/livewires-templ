@@ -1,6 +1,7 @@
 package main
 
 import "strings"
+import "time"
 import "github.com/Design-Machines-Studio/livewires-templ/component"
 import utility "github.com/Design-Machines-Studio/livewires-templ/examples/utility-feedback"
 import "github.com/Design-Machines-Studio/livewires-templ/form"
@@ -29,6 +30,10 @@ templ page(name string, source sourceIdentity, order []string, message string, v
 			}
 			if name=="save-status" {
 				<link rel="stylesheet" href="/assets/save-status.css"/>
+			}
+			if name=="zone-times" {
+				<link rel="stylesheet" href="/assets/zone-times.css"/>
+				<script type="module" src="/assets/datastar.js"></script>
 			}
 			if name=="mention-suggestions" {
 				<script type="module" src="/mention-demo.js"></script>
@@ -91,6 +96,8 @@ templ page(name string, source sourceIdentity, order []string, message string, v
 							@iconPickerExample(icons)
 						case "file-cards":
 							@fileCardsExample()
+						case "zone-times":
+							@zoneTimesExample(zoneTimesDemo(time.Now()))
 					}
 					if name=="loading" || name=="toast" || name=="sortable" || name=="inline-edit" {
 						<form method="get" action={ templ.URL("/examples/" + name) } id="scenario-form" hidden?={ name=="sortable" || name=="inline-edit" }>
