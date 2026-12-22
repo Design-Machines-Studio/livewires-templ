@@ -17,7 +17,9 @@ zone, err := view.At("America/St_Johns")                         // anyone else
 ```
 
 Both return an error for an unknown name, an empty name and `Local`. Import
-`time/tzdata` if the host may not have time zone data. `ZoneTime.Offset` is the
+`time/tzdata` if the host may not have time zone data. Keep that data
+current: browsers use their own copy, so an old server copy shows a different
+time until the page starts. `ZoneTime.Offset` is the
 offset in seconds, for sorting rows or grouping people who share a time.
 
 ## Render them
