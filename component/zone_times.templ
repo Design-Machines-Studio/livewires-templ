@@ -1,0 +1,240 @@
+package component
+
+import lw "github.com/Design-Machines-Studio/livewires-templ"
+
+// ZoneTimesProps holds configuration for the scope around zone clocks and day bars.
+type ZoneTimesProps struct {
+	View  ZoneView         // Shared instant from NewZoneView
+	Class string           // Additional CSS classes from consumer
+	Attrs templ.Attributes // Catch-all: data-*, aria-*, etc.
+}
+
+// ZoneTimesComponent wraps ZoneClock, DayBar and ZoneViewerTime so they share
+// one time. With Datastar loaded, clocks stay current and any slider inside
+// moves all of them. Without it, the server times stay in place. Nothing is
+// fetched or announced. Scopes on one page share the same viewer and slider.
+templ ZoneTimesComponent(props ZoneTimesProps) {
+	<div
+		class={ lw.ClassNames("zone-times", props.Class) }
+		data-signals__ifmissing="{_zoneNow: 0, _zoneShift: 0}"
+		data-signals={ zoneViewerSignal(props.View.Zone) }
+		data-init={ zoneTickExpression }
+		data-on-interval__duration.15s={ zoneTickExpression }
+		{ props.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// ZoneTimes renders a scope with default options.
+templ ZoneTimes(view ZoneView) {
+	@ZoneTimesComponent(ZoneTimesProps{View: view}) {
+		{ children... }
+	}
+}
+
+// ZoneClockProps holds configuration for one zone's time and day.
+type ZoneClockProps struct {
+	Zone  ZoneTime         // From ZoneView.At
+	Class string           // Additional CSS classes from consumer
+	Attrs templ.Attributes // Catch-all: data-*, aria-*, etc.
+}
+
+// ZoneClockComponent renders the local time and the weekday relative to the viewer.
+templ ZoneClockComponent(props ZoneClockProps) {
+	<span class={ lw.ClassNames("zone-clock", props.Class) } { props.Attrs... }>
+		<span class="time" data-zone={ props.Zone.Zone } data-text={ zoneTimeExpression }>{ props.Zone.Time }</span>
+		<span class="day" data-zone={ props.Zone.Zone } data-text={ zoneDayExpression }>{ props.Zone.Day }</span>
+	</span>
+}
+
+// ZoneClock renders one zone's time and day.
+templ ZoneClock(zone ZoneTime) {
+	@ZoneClockComponent(ZoneClockProps{Zone: zone})
+}
+
+// DayBarProps holds configuration for a day bar.
+type DayBarProps struct {
+	Spans       []DaySpan        // Filled spans
+	Now         float64          // Marker position in percent
+	Description string           // Visually hidden sentence that says what the fills mean
+	Label       string           // Accessible slider name. Empty renders a read-only bar
+	ValueText   string           // What the slider speaks before Datastar starts, e.g. "9:14 AM"
+	Zone        string           // IANA zone whose time the slider also speaks. Required with Label
+	SkipTab     bool             // Leave this slider out of the tab order when another one moves the same time
+	Class       string           // Additional CSS classes from consumer
+	Attrs       templ.Attributes // Catch-all: data-*, aria-*, etc.
+}
+
+// DayBarComponent draws spans on one day with a marker. With a Label, the
+// marker becomes a slider handle inside a ZoneTimes scope. The slider stays
+// disabled until Datastar starts. A read-only bar never moves.
+templ DayBarComponent(props DayBarProps) {
+	<div class={ lw.ClassNames("day-bar", props.Class) } { props.Attrs... }>
+		for _, span := range props.Spans {
+			<span class="fill" style={ daySpanStyle(span) }></span>
+		}
+		<div
+			class="now"
+			style={ dayNowStyle(props.Now) }
+			if props.Label != "" {
+				data-style:inset-inline-start={ zoneNowExpression }
+			}
+		></div>
+		if props.Label != "" {
+			<input
+				type="range"
+				min="0"
+				max="1425"
+				step="15"
+				value={ daySliderValue(props.Now) }
+				disabled
+				if props.SkipTab {
+					tabindex="-1"
+				}
+				aria-label={ props.Label }
+				if props.ValueText != "" {
+					aria-valuetext={ props.ValueText }
+				}
+				data-zone={ props.Zone }
+				data-attr:disabled="!$_zoneNow"
+				data-attr:aria-valuetext={ zoneSliderText }
+				data-effect={ zoneSliderValue }
+				data-on:input={ zoneSliderInput }
+			/>
+		}
+		if props.Description != "" {
+			<span class="visually-hidden">{ props.Description }</span>
+		}
+	</div>
+}
+
+// DayBar renders one zone's daytime on the viewer's day as a slider.
+templ DayBar(view ZoneView, zone ZoneTime, label string) {
+	@DayBarComponent(DayBarProps{Spans: zone.Daytime, Now: view.Now, Description: zone.DaytimeText, Label: label, ValueText: zoneValueText(view, zone), Zone: zone.Zone})
+}
+
+// ZoneViewerTimeProps holds configuration for the viewer's own time.
+type ZoneViewerTimeProps struct {
+	View  ZoneView         // From NewZoneView
+	Class string           // Additional CSS classes from consumer
+	Attrs templ.Attributes // Catch-all: data-*, aria-*, etc.
+}
+
+// ZoneViewerTimeComponent shows the viewer's time at the slider position. Now
+// returns to the present. It keeps its space but shows only after a move.
+templ ZoneViewerTimeComponent(props ZoneViewerTimeProps) {
+	<div class={ lw.ClassNames("zone-viewer-time", props.Class) } { props.Attrs... }>
+		<span>
+			Your time
+			<strong data-text={ zoneViewerExpression }>{ props.View.Time }</strong>
+		</span>
+		<button
+			class="button button--small button--subtle"
+			type="button"
+			style="visibility: hidden"
+			data-style:visibility="$_zoneShift ? 'visible' : 'hidden'"
+			data-on:click={ zoneResetExpression }
+		>Now</button>
+	</div>
+}
+
+// ZoneViewerTime renders the viewer's own time.
+templ ZoneViewerTime(view ZoneView) {
+	@ZoneViewerTimeComponent(ZoneViewerTimeProps{View: view})
+}
+
+// ZoneSummaryProps holds configuration for one zone compared with the viewer.
+type ZoneSummaryProps struct {
+	View  ZoneView         // From NewZoneView
+	Zone  ZoneTime         // From ZoneView.At
+	Class string           // Additional CSS classes from consumer
+	Attrs templ.Attributes // Catch-all: data-*, aria-*, etc.
+}
+
+// ZoneSummaryComponent renders one zone's clock, the gap from the viewer, a day
+// slider and the viewer's own time.
+templ ZoneSummaryComponent(props ZoneSummaryProps) {
+	@ZoneTimesComponent(ZoneTimesProps{View: props.View, Class: lw.ClassNames("zone-summary", props.Class), Attrs: props.Attrs}) {
+		<div class="summary">
+			@ZoneClock(props.Zone)
+			<span class="difference">{ props.Zone.Difference }</span>
+		</div>
+		@DayBar(props.View, props.Zone, "Your time")
+		@ZoneViewerTime(props.View)
+	}
+}
+
+// ZoneSummary renders one zone compared with the viewer.
+templ ZoneSummary(view ZoneView, zone ZoneTime) {
+	@ZoneSummaryComponent(ZoneSummaryProps{View: view, Zone: zone})
+}
+
+// ZoneTableRow is one row of a ZoneTable.
+type ZoneTableRow struct {
+	Zone   ZoneTime        // From ZoneView.At
+	Place  string          // Visible place. Defaults to Zone.Place
+	Note   string          // Optional second line under the place, e.g. "Salt Spring Island"
+	Detail templ.Component // Content of the detail column, e.g. an avatar group and names
+}
+
+// ZoneTableProps holds configuration for a table of zones.
+type ZoneTableProps struct {
+	View        ZoneView         // From NewZoneView
+	Rows        []ZoneTableRow   // Rows in display order
+	Caption     string           // Table name. Visually hidden. Defaults to "Local times"
+	DetailLabel string           // Heading of the detail column. Defaults to "People"
+	Class       string           // Additional CSS classes from consumer
+	Attrs       templ.Attributes // Catch-all: data-*, aria-*, etc.
+}
+
+// ZoneTableComponent compares many zones on the viewer's day. Every bar is a
+// slider for the same time, so only the first is a tab stop. Column widths are
+// fixed so nothing moves while sliding.
+templ ZoneTableComponent(props ZoneTableProps) {
+	{{ detail := lw.DefaultStr(props.DetailLabel, "People") }}
+	@ZoneTimesComponent(ZoneTimesProps{View: props.View, Class: props.Class, Attrs: props.Attrs}) {
+		@ZoneViewerTime(props.View)
+		@Table(TableProps{Variant: "lined", Class: "zone-table", Fixed: true, Caption: lw.DefaultStr(props.Caption, "Local times"), CaptionHidden: true}) {
+			<thead>
+				<tr>
+					<th scope="col">Time</th>
+					<th scope="col">Place</th>
+					<th scope="col">{ detail }</th>
+					<th scope="col">Daytime (your day)</th>
+				</tr>
+			</thead>
+			<tbody>
+				for i, row := range props.Rows {
+					{{ place := lw.DefaultStr(row.Place, row.Zone.Place) }}
+					<tr>
+						<td>
+							@ZoneClock(row.Zone)
+						</td>
+						<th scope="row" data-label="Place">
+							<span>
+								<strong>{ place }</strong> <span class="offset">{ row.Zone.OffsetLabel }</span>
+								if row.Note != "" {
+									<span class="note">{ row.Note }</span>
+								}
+							</span>
+						</th>
+						<td data-label={ detail }>
+							if row.Detail != nil {
+								@row.Detail
+							}
+						</td>
+						<td data-label="Daytime (your day)">
+							@DayBarComponent(DayBarProps{Spans: row.Zone.Daytime, Now: props.View.Now, Description: row.Zone.DaytimeText, Label: "Your time, " + place, ValueText: zoneValueText(props.View, row.Zone), Zone: row.Zone.Zone, SkipTab: i > 0})
+						</td>
+					</tr>
+				}
+			</tbody>
+		}
+	}
+}
+
+// ZoneTable renders a table of zones.
+templ ZoneTable(view ZoneView, rows []ZoneTableRow) {
+	@ZoneTableComponent(ZoneTableProps{View: view, Rows: rows})
+}

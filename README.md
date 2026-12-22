@@ -502,6 +502,8 @@ File cards: `component.AttachmentList`, `AttachmentCard` and `AttachmentRemoved`
 
 Icon picker: `form.IconPicker` renders the Live Wires v2.29.0 icon picker from a caller-supplied icon subset. The server validates submissions against that subset; the optional Live Wires enhancer adds search, Recent and keyboard movement. See [the icon picker API and hosting contract](docs/icon-picker.md), including the global focus-ring changes v2.29.0 brings.
 
+Zone times: `component.ZoneSummary` and `ZoneTable` compare local times on the viewer's day, with a slider to look for overlap. `NewZoneView` builds the times. See [zone times](docs/zone-times.md).
+
 Automatic metric sizing is prepared but unreleased: the shared default adapts to its cell width and formatted-value length, with explicit size overrides preserved. See [the widget contract](docs/widgets.md).
 
 ### Tooltip

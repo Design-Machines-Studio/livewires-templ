@@ -25,7 +25,7 @@ or taken over. The index is `/`; example URLs are `/examples/relative-time`,
 `/examples/copy`, `/examples/loading`, `/examples/toast`, `/examples/sortable`,
 `/examples/inline-edit`, `/examples/combobox`, `/examples/save-status` and
 `/examples/page-header`, `/examples/comments`, `/examples/loaders`,
-`/examples/widgets`, `/examples/people-picker`, `/examples/cards`, `/examples/mention-suggestions`, `/examples/icon-picker` and `/examples/file-cards`.
+`/examples/widgets`, `/examples/people-picker`, `/examples/cards`, `/examples/mention-suggestions`, `/examples/icon-picker`, `/examples/file-cards` and `/examples/zone-times`.
 
 The runner uses the host-selected user installation from Claude's
 `installed_plugins.json`, checks its plugin identity/version, and invokes the

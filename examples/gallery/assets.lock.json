@@ -191,6 +191,36 @@
       "revision": "76125e21aeddc83e32a5d5f89b18b8892397c554",
       "license": "MIT (Phosphor Icons)",
       "notice": "icons/LICENSE"
+    },
+    {
+      "file": "zone-times.css",
+      "url": "https://raw.githubusercontent.com/Design-Machines-Studio/livewires/38502603c39b26a07198f41459fbd942feaca553/src/css/6_components/zone-times.css",
+      "sha256": "40ed4f33a794376f5c0a9b547b3acdcf37425ee0fdac4f5fadc3383a44daa6f6",
+      "size": 6384,
+      "serve": "/assets/zone-times.css",
+      "revision": "38502603c39b26a07198f41459fbd942feaca553",
+      "license": "MIT",
+      "notice": "LICENSE-MIT"
+    },
+    {
+      "file": "datastar.js",
+      "url": "https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.4/bundles/datastar.js",
+      "sha256": "727844adfc825ee651fb93c544a2a739986f9a21820a94524b35f0cac470cf91",
+      "size": 33553,
+      "serve": "/assets/datastar.js",
+      "revision": "1efcdc3cb336ec3e9139491604e770e0329657bc",
+      "license": "MIT",
+      "notice": "notices/datastar-LICENSE.md"
+    },
+    {
+      "file": "notices/datastar-LICENSE.md",
+      "url": "https://raw.githubusercontent.com/starfederation/datastar/1efcdc3cb336ec3e9139491604e770e0329657bc/LICENSE.md",
+      "sha256": "17da0e216d3c6a819526f5b72a6a44d84d34bcd9beb4191ac6af89c1508ef08f",
+      "size": 1052,
+      "serve": "",
+      "revision": "1efcdc3cb336ec3e9139491604e770e0329657bc",
+      "license": "MIT",
+      "notice": "notices/datastar-LICENSE.md"
     }
   ]
 }

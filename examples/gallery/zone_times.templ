@@ -1,0 +1,57 @@
+package main
+
+import (
+	"time"
+	_ "time/tzdata"
+
+	"github.com/Design-Machines-Studio/livewires-templ/component"
+)
+
+type zoneDemo struct {
+	View component.ZoneView
+	Rows []component.ZoneTableRow
+}
+
+func zoneTimesDemo(now time.Time) zoneDemo {
+	view, err := component.NewZoneView(now, "Asia/Makassar")
+	if err != nil {
+		panic(err)
+	}
+	demo := zoneDemo{View: view}
+	for _, row := range []struct{ zone, note, names string }{
+		{"America/Vancouver", "Salt Spring Island", "Avery"},
+		{"America/Toronto", "", "Imani, Sofia"},
+		{"America/St_Johns", "Newfoundland", "Mateo"},
+		{"Asia/Kathmandu", "", "Jon"},
+		{"Asia/Makassar", "Bali", "Kadek"},
+	} {
+		zone, err := view.At(row.zone)
+		if err != nil {
+			panic(err)
+		}
+		demo.Rows = append(demo.Rows, component.ZoneTableRow{Zone: zone, Note: row.note, Detail: zonePeople(row.names)})
+	}
+	return demo
+}
+
+templ zonePeople(names string) {
+	<span>{ names }</span>
+}
+
+templ zoneTimesExample(demo zoneDemo) {
+	<p>The viewer is in Makassar. Drag any bar, or focus one and use the arrow keys.</p>
+	<section class="stack">
+		<h2>One zone</h2>
+		<div class="box scheme-subtle max-w-md" id="zone-summary">
+			@component.ZoneSummary(demo.View, demo.Rows[2].Zone)
+		</div>
+	</section>
+	<section class="stack" id="zone-table">
+		<h2>Many zones</h2>
+		@component.ZoneTable(demo.View, demo.Rows)
+	</section>
+	<section class="stack" id="read-only">
+		<h2>Read-only day bar</h2>
+		@component.DayBarComponent(component.DayBarProps{Spans: []component.DaySpan{{Start: 37.5, End: 50}, {Start: 55, End: 70}}, Now: demo.View.Now, Description: "Open 9 AM to noon and 1:12 PM to 4:48 PM."})
+	</section>
+}
