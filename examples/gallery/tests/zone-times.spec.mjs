@@ -30,6 +30,11 @@ for (const width of [320, 390, 500, 520, 760, 1280]) {
 
     // Dragging the last bar moves every clock and no cell.
     const table = page.locator('#zone-table');
+    // Stacked rows give the place the full row, like the other cells.
+    if (width <= 500) {
+      const [row, place] = await table.locator('tbody tr').first().evaluate(tr => [tr.clientWidth, tr.querySelector('th').offsetWidth]);
+      expect(place).toBe(row);
+    }
     const last = table.locator('input').last();
     await last.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const before = await geometry(table);

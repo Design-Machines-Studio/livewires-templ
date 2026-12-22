@@ -194,11 +194,11 @@
     },
     {
       "file": "zone-times.css",
-      "url": "https://raw.githubusercontent.com/Design-Machines-Studio/livewires/4e633ff8acaaea16821266427ae957418da9c609/src/css/6_components/zone-times.css",
-      "sha256": "7b8c8f93bafc59d6ddd319c21aeef4e8e149aaae47927edd012fbc45c4645094",
-      "size": 6366,
+      "url": "https://raw.githubusercontent.com/Design-Machines-Studio/livewires/8df5e170ab4d4e6f6573848fa00880affbbb10e2/src/css/6_components/zone-times.css",
+      "sha256": "40ed4f33a794376f5c0a9b547b3acdcf37425ee0fdac4f5fadc3383a44daa6f6",
+      "size": 6384,
       "serve": "/assets/zone-times.css",
-      "revision": "4e633ff8acaaea16821266427ae957418da9c609",
+      "revision": "8df5e170ab4d4e6f6573848fa00880affbbb10e2",
       "license": "MIT",
       "notice": "LICENSE-MIT"
     },
