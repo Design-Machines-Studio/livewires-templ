@@ -117,6 +117,40 @@ func TestCheckboxFilterWrapperAndIDs(t *testing.T) {
 	}
 }
 
+func TestCheckboxFilterSingularCountLabel(t *testing.T) {
+	options := []CheckboxFilterOption{
+		{Value: "none", Label: "None", Count: 0},
+		{Value: "one", Label: "One", Count: 1},
+		{Value: "two", Label: "Two", Count: 2},
+	}
+	hidden := func(count, noun string) string {
+		return `<span class="text-muted">` + count + `<span class="visually-hidden"> ` + noun + `</span></span>`
+	}
+
+	html := testutil.RenderToString(t, CheckboxFilterComponent(CheckboxFilterProps{
+		Label: "Circles", Name: "circle", CountLabel: "people", CountLabelSingular: "person", Options: options,
+	}))
+	for _, want := range []string{hidden("0", "people"), hidden("1", "person"), hidden("2", "people")} {
+		if !strings.Contains(html, want) {
+			t.Errorf("expected %s", want)
+		}
+	}
+
+	plural := testutil.RenderToString(t, CheckboxFilterComponent(CheckboxFilterProps{
+		Label: "Circles", Name: "circle", CountLabel: "people", Options: options,
+	}))
+	if !strings.Contains(plural, hidden("1", "people")) {
+		t.Error("expected CountLabel after a count of one without CountLabelSingular")
+	}
+
+	none := testutil.RenderToString(t, CheckboxFilterComponent(CheckboxFilterProps{
+		Label: "Circles", Name: "circle", CountLabelSingular: "person", Options: options,
+	}))
+	if strings.Contains(none, "visually-hidden") {
+		t.Error("expected no hidden noun without CountLabel")
+	}
+}
+
 func TestCalendarDefaults(t *testing.T) {
 	html := testutil.RenderToString(t, Calendar(day(2027, 1, 15), time.Time{}))
 	nodes := testutil.ParseFragment(t, html)

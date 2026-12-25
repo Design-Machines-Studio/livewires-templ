@@ -163,15 +163,16 @@ state. Keep actions and surrounding layout outside the region. See the
 
 // Checkbox filter with summary, footer, and consumer-owned layout classes
 @component.CheckboxFilterComponent(component.CheckboxFilterProps{
-    Label:       "Circles",
-    Summary:     "All",
-    GroupLabel:  "Filter by circle",
-    Name:        "circle",
-    CountLabel:  "members",
-    Options:     options,
-    MenuTag:     "div", // client-side filtering or nested in another form
-    Footer:      clearButton,
-    FooterClass: "cluster cluster-between",
+    Label:              "Circles",
+    Summary:            "All",
+    GroupLabel:         "Filter by circle",
+    Name:               "circle",
+    CountLabel:         "members",
+    CountLabelSingular: "member", // read after a count of one
+    Options:            options,
+    MenuTag:            "div", // client-side filtering or nested in another form
+    Footer:             clearButton,
+    FooterClass:        "cluster cluster-between",
 })
 
 // Calendar month grid (six weeks, Monday first)

@@ -25,31 +25,32 @@ type CheckboxFilterOption struct {
 
 // CheckboxFilterProps holds configuration for a dropdown checkbox filter.
 type CheckboxFilterProps struct {
-	ID           string                 // Optional id on the <details> element
-	TriggerID    string                 // Optional id on the <summary> trigger
-	OptionsID    string                 // Optional id on the options group
-	Label        string                 // Trigger label, e.g. "Circles"
-	Summary      string                 // Muted selection summary beside the label, e.g. "All" or "2"
-	SummaryAttrs templ.Attributes       // Developer-controlled attributes for the summary span (e.g. Datastar data-text). Never populate from untrusted input.
-	GroupLabel   string                 // aria-label for the options group; defaults to Label
-	Name         string                 // Submitted name shared by every checkbox
-	CountLabel   string                 // Visually hidden noun after each count, e.g. "members"; omitted when empty
-	Icon         templ.Component        // Optional leading icon inside the trigger; nil omits it
-	TriggerClass string                 // Additional classes on the <summary> trigger
-	InputAttrs   templ.Attributes       // Developer-controlled attributes for every checkbox <input>, rendered after component-generated attributes; on a name collision the component's attribute wins (HTML first-occurrence). Never populate from untrusted input.
-	Options      []CheckboxFilterOption // Checkbox options
-	Variant      string                 // "end", "up"
-	Open         bool                   // Render the panel open
-	MenuTag      string                 // "form" (default) or "div"
-	Method       string                 // Form method; defaults to "get"
-	Action       string                 // Optional form action
-	Header       templ.Component        // Optional header content; nil omits the <header>
-	HeaderClass  string                 // Classes on the header; consumers pass layout utilities here
-	BodyClass    string                 // Additional classes on .body
-	Footer       templ.Component        // Optional footer content (e.g. Clear all and Apply); nil omits the footer
-	FooterClass  string                 // Classes on the footer; consumers pass layout utilities here
-	Class        string                 // Additional CSS classes on the <details> element
-	Attrs        templ.Attributes       // Attributes spread onto the <details> element. Never populate from untrusted input.
+	ID                 string                 // Optional id on the <details> element
+	TriggerID          string                 // Optional id on the <summary> trigger
+	OptionsID          string                 // Optional id on the options group
+	Label              string                 // Trigger label, e.g. "Circles"
+	Summary            string                 // Muted selection summary beside the label, e.g. "All" or "2"
+	SummaryAttrs       templ.Attributes       // Developer-controlled attributes for the summary span (e.g. Datastar data-text). Never populate from untrusted input.
+	GroupLabel         string                 // aria-label for the options group; defaults to Label
+	Name               string                 // Submitted name shared by every checkbox
+	CountLabel         string                 // Visually hidden noun after each count, e.g. "members"; omitted when empty
+	CountLabelSingular string                 // Visually hidden noun after a count of one, e.g. "member"; CountLabel is used when empty
+	Icon               templ.Component        // Optional leading icon inside the trigger; nil omits it
+	TriggerClass       string                 // Additional classes on the <summary> trigger
+	InputAttrs         templ.Attributes       // Developer-controlled attributes for every checkbox <input>, rendered after component-generated attributes; on a name collision the component's attribute wins (HTML first-occurrence). Never populate from untrusted input.
+	Options            []CheckboxFilterOption // Checkbox options
+	Variant            string                 // "end", "up"
+	Open               bool                   // Render the panel open
+	MenuTag            string                 // "form" (default) or "div"
+	Method             string                 // Form method; defaults to "get"
+	Action             string                 // Optional form action
+	Header             templ.Component        // Optional header content; nil omits the <header>
+	HeaderClass        string                 // Classes on the header; consumers pass layout utilities here
+	BodyClass          string                 // Additional classes on .body
+	Footer             templ.Component        // Optional footer content (e.g. Clear all and Apply); nil omits the footer
+	FooterClass        string                 // Classes on the footer; consumers pass layout utilities here
+	Class              string                 // Additional CSS classes on the <details> element
+	Attrs              templ.Attributes       // Attributes spread onto the <details> element. Never populate from untrusted input.
 }
 
 // checkboxFilterBodyAttrs returns the group role, label, and optional id for the options body.
@@ -62,6 +63,14 @@ func checkboxFilterBodyAttrs(props CheckboxFilterProps) templ.Attributes {
 		attrs["id"] = props.OptionsID
 	}
 	return attrs
+}
+
+// checkboxFilterCountLabel returns the hidden noun for a count: singular for one when it is set.
+func checkboxFilterCountLabel(count int, label, singular string) string {
+	if label != "" && count == 1 && singular != "" {
+		return singular
+	}
+	return label
 }
 
 // checkboxFilterCount renders the trailing count with an optional visually hidden noun.
@@ -94,7 +103,7 @@ func checkboxFilterCount(count int, label string) templ.Component {
 			var templ_7745c5c3_Var2 string
 			templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(strconv.Itoa(count))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 62, Col: 48}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 71, Col: 48}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 			if templ_7745c5c3_Err != nil {
@@ -107,7 +116,7 @@ func checkboxFilterCount(count int, label string) templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(" " + label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 62, Col: 93}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 71, Col: 93}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -125,7 +134,7 @@ func checkboxFilterCount(count int, label string) templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(strconv.Itoa(count))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 64, Col: 48}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 73, Col: 48}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -187,7 +196,7 @@ func CheckboxFilterComponent(props CheckboxFilterProps) templ.Component {
 					var templ_7745c5c3_Var7 string
 					templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(opt.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 97, Col: 17}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 106, Col: 17}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 					if templ_7745c5c3_Err != nil {
@@ -205,7 +214,7 @@ func CheckboxFilterComponent(props CheckboxFilterProps) templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(props.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 99, Col: 22}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 108, Col: 22}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -218,7 +227,7 @@ func CheckboxFilterComponent(props CheckboxFilterProps) templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(opt.Value)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 100, Col: 22}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 109, Col: 22}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -245,7 +254,7 @@ func CheckboxFilterComponent(props CheckboxFilterProps) templ.Component {
 				var templ_7745c5c3_Var10 string
 				templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(opt.Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 104, Col: 21}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `component/checkbox_filter.templ`, Line: 113, Col: 21}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 				if templ_7745c5c3_Err != nil {
@@ -255,7 +264,7 @@ func CheckboxFilterComponent(props CheckboxFilterProps) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = checkboxFilterCount(opt.Count, props.CountLabel).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = checkboxFilterCount(opt.Count, checkboxFilterCountLabel(opt.Count, props.CountLabel, props.CountLabelSingular)).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
