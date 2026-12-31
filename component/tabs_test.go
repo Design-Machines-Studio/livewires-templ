@@ -25,12 +25,16 @@ func TestTabsRenders(t *testing.T) {
 
 func TestTabsIconAndEndControl(t *testing.T) {
 	html := testutil.RenderToString(t, Tabs(TabsProps{
-		Items: []TabProps{{Label: "Agenda", Href: "/agenda", Icon: templ.Raw(`<svg class="icon"></svg>`), Active: true}},
-		End:   templ.Raw(`<button type="button">Settings</button>`),
+		Items: []TabProps{
+			{Label: "Agenda", Href: "/agenda", Icon: templ.Raw(`<svg class="icon"><title>Calendar</title></svg>`), Active: true},
+			{Label: "Minutes", Href: "/minutes", Icon: templ.Raw(`<svg class="icon"><title>File</title></svg>`)},
+		},
+		End: templ.Raw(`<button type="button">Settings</button>`),
 	}))
-	icon, label, end := strings.Index(html, `<svg class="icon">`), strings.Index(html, "Agenda</a>"), strings.Index(html, `<span class="end"><button`)
-	if icon < 0 || label < icon || end < label {
-		t.Fatalf("expected the icon, its label and then the end control: %s", html)
+	active := `<a class="tab" href="/agenda" aria-current="page"><span aria-hidden="true"><svg class="icon"><title>Calendar</title></svg></span>Agenda</a>`
+	inactive := `<a class="tab" href="/minutes"><span aria-hidden="true"><svg class="icon"><title>File</title></svg></span>Minutes</a>`
+	if !strings.Contains(html, active+inactive+`<span class="end"><button`) {
+		t.Fatalf("expected decorative icons before both labels and then the end control: %s", html)
 	}
 	if plain := testutil.RenderToString(t, Tabs(TabsProps{Items: []TabProps{{Label: "Agenda", Href: "/agenda"}}})); strings.Contains(plain, `class="end"`) || !strings.Contains(plain, `<a class="tab" href="/agenda">Agenda</a>`) {
 		t.Fatalf("tabs without an icon or end control changed: %s", plain)

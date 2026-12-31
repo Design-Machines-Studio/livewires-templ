@@ -32,14 +32,14 @@ templ Tabs(props TabsProps) {
 				if tab.Active {
 					<a class="tab" href={ tab.Href } aria-current="page">
 						if tab.Icon != nil {
-							@tab.Icon
+							<span aria-hidden="true">@tab.Icon</span>
 						}
 						{ tab.Label }
 					</a>
 				} else {
 					<a class="tab" href={ tab.Href }>
 						if tab.Icon != nil {
-							@tab.Icon
+							<span aria-hidden="true">@tab.Icon</span>
 						}
 						{ tab.Label }
 					</a>
