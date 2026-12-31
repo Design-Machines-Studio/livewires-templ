@@ -1,6 +1,13 @@
 package component
 
-import lw "github.com/Design-Machines-Studio/livewires-templ"
+import (
+	lw "github.com/Design-Machines-Studio/livewires-templ"
+	"unicode/utf8"
+)
+
+// longTitleRunes is the length above which a title is a sentence, not a name.
+// Live Wires sets an h1 with data-long-title in a smaller size.
+const longTitleRunes = 60
 
 // PageHeaderProps configures a semantic page heading and its optional content.
 type PageHeaderProps struct {
@@ -32,6 +39,9 @@ type PageHeaderProps struct {
 // the lowest line of text, heading or lead. ContentClass adds to the text hook.
 // A non-empty LayoutClass keeps the earlier caller-owned layout markup
 // unchanged, without the hooks, so existing callers render as before.
+//
+// A Title of more than 60 characters, usually a record name, marks the H1 with
+// data-long-title so Live Wires can step its size down.
 templ PageHeaderComponent(props PageHeaderProps) {
 	<header class={ props.Class } { props.Attrs... }>
 		if props.Actions == nil {
@@ -69,7 +79,7 @@ templ pageHeaderActionContent(props PageHeaderProps) {
 }
 
 templ pageHeaderText(props PageHeaderProps) {
-	<h1 { props.HeadingAttrs... }>{ props.Title }@pageHeaderTitleSuffix(props.TitleSuffix)</h1>
+	<h1 data-long-title?={ utf8.RuneCountInString(props.Title) > longTitleRunes } { props.HeadingAttrs... }>{ props.Title }@pageHeaderTitleSuffix(props.TitleSuffix)</h1>
 	if props.Lead != "" {
 		if props.LeadClass == "" {
 			<p class="lead">{ props.Lead }</p>

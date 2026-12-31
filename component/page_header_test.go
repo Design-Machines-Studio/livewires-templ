@@ -97,3 +97,12 @@ func TestPageHeaderFooterFollowsActionRow(t *testing.T) {
 		t.Fatalf("footer must also render without actions: %s", withoutActions)
 	}
 }
+
+func TestPageHeaderMarksLongTitles(t *testing.T) {
+	for length, want := range map[int]bool{60: false, 61: true} {
+		html := testutil.RenderToString(t, PageHeader(strings.Repeat("é", length)))
+		if got := strings.Contains(html, "<h1 data-long-title>"); got != want {
+			t.Errorf("%d characters: data-long-title = %v, want %v: %s", length, got, want, html)
+		}
+	}
+}
