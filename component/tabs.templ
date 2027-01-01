@@ -4,9 +4,10 @@ import lw "github.com/Design-Machines-Studio/livewires-templ"
 
 // TabProps holds configuration for a single tab item.
 type TabProps struct {
-	Label  string // Tab display text
-	Href   string // Link URL (for link-based tabs)
-	Active bool   // Whether this tab is currently active
+	Label  string          // Tab display text
+	Href   string          // Link URL (for link-based tabs)
+	Icon   templ.Component // Decorative leading icon
+	Active bool            // Whether this tab is currently active
 }
 
 // TabsProps holds configuration for a tabs component.
@@ -14,6 +15,7 @@ type TabsProps struct {
 	Label   string           // Accessible name for the inner navigation landmark
 	Items   []TabProps       // Tab items
 	Variant string           // CSS modifier: "pills" for pill style
+	End     templ.Component  // One small control at the end of the row, such as an icon button
 	Class   string           // Additional CSS classes from consumer
 	Attrs   templ.Attributes // Catch-all: data-*, aria-*, etc.
 }
@@ -28,10 +30,25 @@ templ Tabs(props TabsProps) {
 		>
 			for _, tab := range props.Items {
 				if tab.Active {
-					<a class="tab" href={ tab.Href } aria-current="page">{ tab.Label }</a>
+					<a class="tab" href={ tab.Href } aria-current="page">
+						if tab.Icon != nil {
+							<span aria-hidden="true">@tab.Icon</span>
+						}
+						{ tab.Label }
+					</a>
 				} else {
-					<a class="tab" href={ tab.Href }>{ tab.Label }</a>
+					<a class="tab" href={ tab.Href }>
+						if tab.Icon != nil {
+							<span aria-hidden="true">@tab.Icon</span>
+						}
+						{ tab.Label }
+					</a>
 				}
+			}
+			if props.End != nil {
+				<span class="end">
+					@props.End
+				</span>
 			}
 		</nav>
 		{ children... }

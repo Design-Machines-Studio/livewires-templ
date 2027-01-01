@@ -12,7 +12,7 @@ owns state, validation and requests.
 | `ButtonComponent` | Use `Href` for navigation, `Size` for small or large styling, and `Icon` and `IconEnd` for decorative icons. While busy, the loader takes the leading slot. Disabled links omit their destination. |
 | `EmptyStateComponent` | Set `HeadingLevel` to 2, 3, or 4 to render the primary message as a heading. |
 | `Pagination` | Set `PreviousURL`, `NextURL`, or `Status` for cursor navigation. Missing URLs omit their links. `Label` names the landmark. `StaticLinkAttrs` supplies shared attributes, and the existing `LinkAttrs` callback can override them. The callback receives page 0 for cursor links. Set `PreviousLabel` and `NextLabel` for translated directions in either mode. |
-| `Tabs` | `Label` names the inner navigation landmark. `Attrs` applies to the outer container. |
+| `Tabs` | `Label` names the inner navigation landmark. `Attrs` applies to the outer container. `TabProps.Icon` puts a decorative icon before a label. `End` holds one small control at the end of the row. |
 | `Table` | `Caption` names the table. `CaptionHidden` keeps it accessible while visually hiding it. `Hover` and `Fixed` select table variants. `ScrollWrapper` adds a keyboard-focusable horizontal scroll region and preserves table layout on narrow screens. |
 | `AvatarComponent` | Set `Srcset`, `Sizes`, `Width`, `Height`, and `Loading` for responsive images. `Decorative` hides the avatar itself from assistive technology. A visible name can still be rendered with `ShowName`. |
 | `ToastComponent` | Set `MessageAttrs` on the message paragraph and `Silent` to omit the standalone live role. A managed region owns its own announcements. |
